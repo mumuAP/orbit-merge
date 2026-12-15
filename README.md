@@ -4,6 +4,12 @@
 
 Slide stars toward a 512 Black Hole in a daily cosmic puzzle. Bank your score or risk losing half on collapse.
 
+## How to run
+
+**From a fresh clone, run `cargo test --locked` at the repository root. The first badge test automatically builds the NFT Wasm.**
+
+Install Rust with the `wasm32v1-none` target (`rustup target add wasm32v1-none`) and put Stellar CLI 30 on PATH. This local test needs no Node.js, wallet or testnet account. For browser checks, install Node.js 24 and Edge or Chrome, then run `npm ci` followed by `npm run selftest`.
+
 ## Demo
 
 **Testnet demo, no real value.** [Open the standalone HTML](docs/index.html) locally or double-click `Play.cmd` on Windows. Download the HTML before opening it from a source viewer. All art and fonts are embedded. No account, server or network is needed for practice. The testnet contract is live. Ranked play works without an extension.
@@ -104,7 +110,7 @@ One random Clear Skies run hit 512, missing the exact zero target. A rare lucky 
 
 ## Testing
 
-On a clean checkout, run `stellar contract build --package orbit-badge` before `cargo test --locked`. The Rust suite imports the badge Wasm into the game host. It includes 26 regular tests, 15 covering the badge integration. `npm run selftest` builds the badge first and runs Rust, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
+The Rust suite includes 26 regular tests, 15 covering badge integration. The tests share one local build of the current badge source per test process. The game host loads the actual Wasm from `target/badge-tests/`. `npm run selftest` runs the same Rust suite, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
 
 Passed 32/32 on testnet. `node tools/verify-chain.mjs` compares 32 full results through testnet RPC simulation. It also checks the badge binding, first award, metadata and owner on testnet.
 

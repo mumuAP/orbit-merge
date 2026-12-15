@@ -1,5 +1,9 @@
 # Orbit Merge development
 
+## How to run
+
+**Run `cargo test --locked` from a fresh clone. Badge integration tests build their own Wasm once per process.** Install the Rust target with `rustup target add wasm32v1-none` and ensure Stellar CLI 30 is on PATH. No separate badge build or deployment is needed.
+
 Open docs/index.html for offline play. The Git repository root is the working directory. Use PowerShell on Windows.
 
 ```powershell

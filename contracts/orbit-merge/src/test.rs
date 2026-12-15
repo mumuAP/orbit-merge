@@ -368,13 +368,66 @@ fn auth_required() {
 mod badges {
     use super::*;
     mod nft {
-        soroban_sdk::contractimport!(file = "../../target/wasm32v1-none/release/orbit_badge.wasm");
+        use super::std::{fs, path::Path, process::Command, sync::OnceLock};
+        use soroban_sdk::{contractclient, contracttype, Address, Env, String, Vec};
+
+        // Describe the cross-SDK boundary without a compile-time dependency on target/.
+        #[contracttype]
+        #[derive(Clone, Debug, PartialEq)]
+        pub struct Achievement {
+            pub player: Address,
+            pub day: u32,
+            pub final_score: u32,
+            pub moves: u32,
+            pub modifier: u32,
+            pub min_tile: u32,
+        }
+
+        #[contractclient(name = "Client")]
+        #[allow(dead_code)]
+        pub trait Badge {
+            fn game(e: Env) -> Address;
+            fn name(e: Env) -> String;
+            fn symbol(e: Env) -> String;
+            fn total_supply(e: Env) -> u32;
+            fn mint(
+                e: Env,
+                player: Address,
+                day: u32,
+                final_score: u32,
+                moves: u32,
+                modifier: u32,
+            ) -> u32;
+            fn owner_of(e: Env, token_id: u32) -> Address;
+            fn balance(e: Env, owner: Address) -> u32;
+            fn achievement(e: Env, token_id: u32) -> Achievement;
+            fn transfer(e: Env, from: Address, to: Address, token_id: u32);
+            fn collection(e: Env, owner: Address, offset: u32) -> Vec<(u32, Achievement)>;
+        }
+
+        pub fn wasm() -> &'static [u8] {
+            // Run after Cargo has released the build lock. Let Cargo check freshness
+            // on every test invocation and share the result across test threads.
+            static BUILD: OnceLock<super::std::vec::Vec<u8>> = OnceLock::new();
+            BUILD.get_or_init(|| {
+                let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+                let out = root.join("target/badge-tests");
+                let status = Command::new("stellar")
+                    .current_dir(&root)
+                    .args(["contract", "build", "--locked", "--package", "orbit-badge", "--out-dir"])
+                    .arg(&out)
+                    .status()
+                    .expect("Install Stellar CLI 30 and ensure stellar is on PATH");
+                assert!(status.success(), "Badge build failed. Check the wasm32v1-none Rust target and Stellar CLI output.");
+                fs::read(out.join("orbit_badge.wasm")).expect("Read the compiled orbit-badge Wasm")
+            })
+        }
     }
 
     fn pair(e: &Env) -> (OrbitClient<'_>, nft::Client<'_>, Address) {
         let (id, p) = setup(e);
         let g = OrbitClient::new(e, &id);
-        let badge = e.register(nft::WASM, (id,));
+        let badge = e.register(nft::wasm(), (id,));
         g.set_badge_contract(&p, &badge);
         (g, nft::Client::new(e, &badge), p)
     }
@@ -550,7 +603,7 @@ mod badges {
         let g = OrbitClient::new(&e, &id);
         // Wrong game address: nested authorization cannot succeed.
         let other = e.register(Orbit, (p.clone(),));
-        let bad = e.register(nft::WASM, (other,));
+        let bad = e.register(nft::wasm(), (other,));
         g.set_badge_contract(&p, &bad);
         let r = play(&e, &g, &p);
         assert_eq!(g.get_board(&100).get(0).unwrap().final_score, r.final_score);
