@@ -1,10 +1,12 @@
 # Orbit Merge
 
+[Play online](https://mumuap.github.io/orbit-merge/) · [GitHub repository](https://github.com/mumuAP/orbit-merge)
+
 Slide stars toward a 512 Black Hole in a daily cosmic puzzle. Bank your score or risk losing half on collapse.
 
 ## Demo
 
-**Testnet demo, no real value.** [Open the standalone HTML](docs/index.html) locally or double-click `Play.cmd` on Windows. Download the HTML before opening it from a source viewer. All art and fonts are embedded. No account, server or network is needed for practice. The testnet contract is live. Ranked play works without an extension. There is no hosted page.
+**Testnet demo, no real value.** [Open the standalone HTML](docs/index.html) locally or double-click `Play.cmd` on Windows. Download the HTML before opening it from a source viewer. All art and fonts are embedded. No account, server or network is needed for practice. The testnet contract is live. Ranked play works without an extension.
 
 ### Play ranked without installing a wallet
 
@@ -103,4 +105,4 @@ Player actions require authorization. The constructor records the initial admin,
 
 ## What is next
 
-Test Freighter end to end before public hosting. A transferable Black Hole badge is a future plan. No NFT is issued today.
+Test the optional Freighter flow end to end. A transferable Black Hole badge is a future plan. No NFT is issued today.
