@@ -28,6 +28,8 @@ PASS testnet parity 32/32 CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTG
 
 The [three confirmed submissions](testnet-proof.md) budgeted 1,983,226 to 14,199,219 instructions for 30 to 347 moves. No full leaderboard eviction was tested.
 
+The [first testnet badge mint](testnet-proof.md#black-hole-survivor) used a signed submit_run instruction budget of 11,076,904 for 257 moves including the NFT call. This does not measure a 2,048-move mint.
+
 ## Earlier local Wasm benchmark
 
 Measured on 2026-12-15 Beijing time with Stellar CLI 30.0.1, soroban-sdk 30.0.0 and host 30.0.1. No deployment, signatures, RPC simulation of an actual contract or network fee payment. The host ran the release Wasm locally, including VM execution. Native unit-test instruction counts are excluded.

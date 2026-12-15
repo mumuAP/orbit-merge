@@ -20,8 +20,8 @@ import type { Result } from "../engine/index.ts";
 import * as constants from "../engine/constants.ts";
 const server = new rpc.Server(endpoint, { timeout: 20000 });
 type Arg = number | string | bigint | Uint8Array;
-function operation(method: string, args: Arg[]) {
-  return new Contract(contractId).call(
+function operation(method: string, args: Arg[], target = contractId) {
+  return new Contract(target).call(
     method,
     ...args.map((x) =>
       typeof x === "string"
@@ -35,12 +35,17 @@ function operation(method: string, args: Arg[]) {
   );
 }
 const networkPassphrase = Networks.TESTNET;
-async function preview(method: string, args: Arg[], source?: string) {
+async function preview(
+  method: string,
+  args: Arg[],
+  source?: string,
+  target = contractId,
+) {
   const account = source
     ? await server.getAccount(source)
     : new Account(StrKey.encodeEd25519PublicKey(new Uint8Array(32)), "0");
   const tx = new TransactionBuilder(account, { networkPassphrase, fee: "100" })
-    .addOperation(operation(method, args))
+    .addOperation(operation(method, args, target))
     .setTimeout(120)
     .build();
   const sim = await server.simulateTransaction(tx);
@@ -52,6 +57,13 @@ async function preview(method: string, args: Arg[], source?: string) {
 }
 export async function read<T>(method: string, ...args: Arg[]): Promise<T> {
   return (await preview(method, args)).value;
+}
+export async function readBadge<T>(
+  target: string,
+  method: string,
+  ...args: Arg[]
+): Promise<T> {
+  return (await preview(method, args, undefined, target)).value;
 }
 async function network() {
   const n = await getNetwork();

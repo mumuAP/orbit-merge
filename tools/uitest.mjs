@@ -236,8 +236,15 @@ try {
   assert.equal(Number(await text(".stats div b")), s.score);
   await shot("black-hole");
   await click("bank");
+  await waitFor(".results");
+  assert.match(await text(".results"),/Ranked only|仅排位可领/);
   console.log("Black Hole reached in", s.moves, "moves");
   await open("?mock=1");
+  await click("badges");
+  await waitFor(".gallery");
+  assert.match(await text(".gallery"),/Simulation only|仅限模拟/);
+  await click("back");
+  await waitFor("#rank");
   await click("rank");
   await waitFor(".board");
   assert.equal(await p.$("#undo"), null);

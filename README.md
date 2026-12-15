@@ -28,7 +28,15 @@ The UTC day selects a rule from SHA-256 of the domain and big-endian day number.
 
 ## Why Stellar
 
-A score alone cannot show how someone played. The Soroban contract accepts packed directions, reconstructs the grid from its stored seed, rejects impossible moves and computes the score. Anyone can replay a top-ten entry with the read-only simulate method. There is no score server or zero-knowledge prover. There is no badge contract. Reaching 512 gives a score bonus only.
+A score alone cannot show how someone played. The Soroban contract accepts packed directions, reconstructs the grid from its stored seed, rejects impossible moves and computes the score. Anyone can replay a top-ten entry with the read-only simulate method. There is no score server or zero-knowledge prover. A verified ranked run reaching 512 qualifies for a transferable Black Hole Survivor NFT on Stellar testnet.
+
+### Black Hole Survivor
+
+[Inspect badge #0](https://mumuap.github.io/orbit-merge/?badge=0) or open **My Badges** to see the current wallet’s collection. On phones use the menu. The star on the leaderboard marks a badge earned for that UTC day. The results screen checks the game receipt even when the token ID is zero. Practice and mock games issue nothing.
+
+The game checks the highest tile during replay. At 512 or higher, it records the score first, then calls the badge contract. Only the game can mint. Repeated wins by the same address on the same UTC start day return the original ID, including after a transfer. A rejected mint leaves the score and replay intact. The badge proves the contract verified a run. It cannot prove human play or that the current holder played it.
+
+The badge uses OpenZeppelin [stellar-tokens 0.8.0](https://docs.rs/stellar-tokens/0.8.0/stellar_tokens/non_fungible/index.html) with Enumerable and SDK 28. The SDK 30 game uses its original one-time hook. The NFT stores the original player, day, final score, moves, modifier and the verified 512 threshold. The exact peak tile is in the game receipt because the existing hook does not pass it. Transfers use the contract's authorized `transfer(from, to, token_id)` method. The gallery is read-only.
 
 ## Architecture
 
@@ -42,6 +50,8 @@ Built-in / Freighter -> simulate submit_run -> compare every field -> sign on te
              Soroban Rust fixed-array replay
                           |
            daily top ten + replay bytes + stats
+                          |
+              optional OMBH mint at 512+
 ```
 
 The real adapter is gated by a public contract ID. The separate `?mock=1` tab-local simulation exercises ranked UI with a fixed seed and no wallet. It creates no public record. `?seed=77&mod=3` starts deterministic practice if the save slot is empty.
@@ -49,6 +59,13 @@ The real adapter is gated by a public contract ID. The separate `?mock=1` tab-lo
 ## Contract IDs and testnet transactions
 
 [Orbit Merge on Stellar testnet](https://stellar.expert/explorer/testnet/contract/CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4) · `CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4`
+
+[Orbit Merge Black Hole (OMBH)](https://stellar.expert/explorer/testnet/contract/CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF) · `CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF`
+
+The original game address remains active. A scripted Solar Wind run earned #0 in 257 moves with 4,840 points. [Full badge proof](docs/testnet-proof.md#black-hole-survivor)
+
+- [Submit and mint #0 · fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0](https://stellar.expert/explorer/testnet/tx/fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0)
+- [Transfer #0 · 9beb9bd82fb2d00c14460803c71487969d4bc653da6c957abd67246a907aa0a8](https://stellar.expert/explorer/testnet/tx/9beb9bd82fb2d00c14460803c71487969d4bc653da6c957abd67246a907aa0a8)
 
 A browser run with the built-in wallet banked 168 points after 28 moves. [Browser test evidence](docs/testnet-proof.md#built-in-wallet) · [Result screenshot](docs/wallet-result.png)
 
@@ -83,13 +100,13 @@ Local 512 rates in percent follow. Each mode used 1,000 seeds per bot and 120 fo
 |Smart|25.2|23.7|21.9|28.0|
 |Solver|100|100|100|100|
 
-One random Clear Skies run hit 512, missing the exact zero target. A rare lucky sequence is possible. A solver could farm a future badge. Valid moves do not prove human play. Smart median run lengths were 271–300 moves and the score p90/p10 ratio was 3.90–3.96 across modes. Banking on 512 beat both waiting for collapse and stopping at 40 in every mode. Tuning used these same seeds, so these estimates describe this benchmark. [All policies and distributions](docs/TUNING.md).
+One random Clear Skies run hit 512, missing the exact zero target. A rare lucky sequence is possible. A solver earned the first badge. Valid moves do not prove human play. Smart median run lengths were 271–300 moves and the score p90/p10 ratio was 3.90–3.96 across modes. Banking on 512 beat both waiting for collapse and stopping at 40 in every mode. Tuning used these same seeds, so these estimates describe this benchmark. [All policies and distributions](docs/TUNING.md).
 
 ## Testing
 
-Run `cargo test --locked` for the Rust suite, including vector export. `npm run selftest` runs Rust, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
+On a clean checkout, run `stellar contract build --package orbit-badge` before `cargo test --locked`. The Rust suite imports the badge Wasm into the game host. It includes 26 regular tests, 15 covering the badge integration. `npm run selftest` builds the badge first and runs Rust, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
 
-Passed 32/32 on testnet. `node tools/verify-chain.mjs` compares 32 full results through testnet RPC simulation. It fails closed without a configured contract ID.
+Passed 32/32 on testnet. `node tools/verify-chain.mjs` compares 32 full results through testnet RPC simulation. It also checks the badge binding, first award, metadata and owner on testnet.
 
 ## How to run locally
 
@@ -97,7 +114,7 @@ For source development use Node 24.16, npm, Rust 1.100.1 with wasm32v1-none, the
 
 ## Security
 
-Player actions require authorization. The constructor records the initial admin, whose only privileged operation is setting the optional badge address once. The inactive hook runs after recording the score. Replay is the sole source of score. The client compares every simulated result field before requesting a submission signature. The built-in key is stored unencrypted in this browser. Scripts on the same origin can read localStorage. Use only a trusted copy on an isolated origin. Never send real funds or reuse this key on mainnet. The app signs locally with the testnet passphrase. It never displays or uploads the private key. Funding lookups use the public address. Clearing site data or resetting the wallet can permanently remove access. Local storage can be changed or cleared. Keep the same browser and file location for continuity.
+Player actions require authorization. The constructor records the initial admin, whose only privileged operation is setting the optional badge address once. The hook is bound to OMBH and runs after recording the score. Replay is the sole source of score. The client compares every simulated result field before requesting a submission signature. The built-in key is stored unencrypted in this browser. Scripts on the same origin can read localStorage. Use only a trusted copy on an isolated origin. Never send real funds or reuse this key on mainnet. The app signs locally with the testnet passphrase. It never displays or uploads the private key. Funding lookups use the public address. Clearing site data or resetting the wallet can permanently remove access. Local storage can be changed or cleared. Keep the same browser and file location for continuity.
 
 ## License
 
@@ -105,4 +122,4 @@ Player actions require authorization. The constructor records the initial admin,
 
 ## What is next
 
-Test the optional Freighter flow end to end. A transferable Black Hole badge is a future plan. No NFT is issued today.
+Test the optional Freighter flow end to end. Add wallet-assisted transfers and longer leaderboard history.

@@ -1173,3 +1173,69 @@ aside {
   font-size: 12px;
   padding: 6px 10px;
 }
+
+.medal {
+  color: #ffd478;
+  text-shadow: 0 0 10px #ffae35;
+  font-size: 1.15em;
+  text-decoration: none;
+  padding: 0 4px;
+}
+.gallery a {
+  color: #96ebff;
+  display: inline-block;
+  margin-top: 16px;
+}
+.gallery .token {
+  display: flex;
+  justify-content: flex-start;
+  gap: 20px;
+  text-align: left;
+  background: linear-gradient(115deg, #321c5044, #38173144);
+  border: 1px solid #f6c99155;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.token i {
+  position: relative;
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(
+    #07031e 44%,
+    #fff4bb 49%,
+    #ff9568 55%,
+    #963578 64%,
+    transparent 71%
+  );
+  box-shadow: 0 0 26px #cb548770;
+}
+.token i:before {
+  content: "";
+  position: absolute;
+  inset: 36% -14%;
+  border: 2px solid #ffda91;
+  border-top-color: transparent;
+  border-radius: 100%;
+  transform: rotate(-26deg);
+}
+.token b {
+  color: #ffe4a5;
+}
+.token small {
+  margin: 6px 0;
+}
+@media (max-width: 500px) {
+  .gallery .token {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .token i {
+    width: 64px;
+  }
+}
+
+#progress:empty {
+  display: none;
+}

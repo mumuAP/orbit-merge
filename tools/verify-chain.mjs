@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { randomInt } from "node:crypto";
 import {
   Account,
+  Address,
   Contract,
   Networks,
   TransactionBuilder,
@@ -20,7 +21,9 @@ import {
 } from "../web/engine/index.ts";
 if (process.argv.length !== 2)
   throw Error("Usage: node tools/verify-chain.mjs");
-const { contractId } = JSON.parse(readFileSync("deployments/testnet.json"));
+const { contractId, badgeContractId, badgeProof } = JSON.parse(
+  readFileSync("deployments/testnet.json"),
+);
 if (!StrKey.isValidContract(contractId))
   throw Error("No testnet deployment configured");
 const server = new rpc.Server("https://soroban-testnet.stellar.org", {
@@ -71,3 +74,49 @@ for (let i = 0; i < 32; i++) {
   }
 }
 console.log("PASS testnet parity 32/32", contractId, new Date().toISOString());
+
+// Historical eligibility stays with the player after transfer. Ownership can change.
+if (badgeContractId && badgeProof) {
+  const read = async (target, method, ...args) => {
+    const tx = new TransactionBuilder(new Account(account, "0"), {
+      fee: "100",
+      networkPassphrase: Networks.TESTNET,
+    })
+      .addOperation(new Contract(target).call(method, ...args))
+      .setTimeout(60)
+      .build();
+    const sim = await server.simulateTransaction(tx);
+    if (!rpc.Api.isSimulationSuccess(sim) || !sim.result)
+      throw Error("Badge read failed: " + method);
+    return scValToNative(sim.result.retval);
+  };
+  const { day, player, tokenId } = badgeProof;
+  const u32 = (x) => val(x, { type: "u32" });
+  const game = await read(badgeContractId, "game");
+  const earned = await read(
+    contractId,
+    "badge_of",
+    new Address(player).toScVal(),
+    u32(day),
+  );
+  const record = await read(badgeContractId, "achievement", u32(tokenId));
+  const owner = await read(badgeContractId, "owner_of", u32(tokenId));
+  if (
+    game !== contractId ||
+    earned !== tokenId ||
+    record.player !== player ||
+    record.day !== day ||
+    record.min_tile !== 512 ||
+    record.final_score !== badgeProof.finalScore ||
+    record.moves !== badgeProof.moves ||
+    record.modifier !== badgeProof.modifier ||
+    !owner
+  )
+    throw Error("Badge proof mismatch");
+  console.log(
+    "PASS badge binding, achievement and ownership",
+    tokenId,
+    owner,
+    new Date().toISOString(),
+  );
+}

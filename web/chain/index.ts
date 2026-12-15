@@ -186,3 +186,51 @@ export async function verify(r: Run, local: Result, submit: boolean) {
     if (status === "pending") status = mock ? "mock" : "connected";
   }
 }
+
+export const badgeId = config.badgeContractId;
+export type Badge = [
+  number,
+  {
+    player: string;
+    day: number;
+    modifier: number;
+    moves: number;
+    final_score: number;
+    min_tile: number;
+  },
+];
+export async function collection(offset: number): Promise<Badge[]> {
+  if (mock) return [];
+  if (!enabled) throw Error("offline");
+  if (!address) await connect();
+  return (await rpc()).readBadge<Badge[]>(
+    badgeId,
+    "collection",
+    address,
+    offset,
+  );
+}
+export async function earned(
+  player: string,
+  day: number,
+): Promise<number | null | undefined> {
+  if (mock || !enabled) return null;
+  try {
+    return (
+      (await (await rpc()).read<number | undefined>("badge_of", player, day)) ??
+      null
+    );
+  } catch {
+    return undefined;
+  }
+}
+
+export async function inspectBadge(id: number) {
+  if (mock || !enabled) throw Error("offline");
+  const api = await rpc();
+  const [record, owner] = await Promise.all([
+    api.readBadge<Badge[1]>(badgeId, "achievement", id),
+    api.readBadge<string>(badgeId, "owner_of", id),
+  ]);
+  return { record, owner };
+}

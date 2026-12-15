@@ -33,5 +33,21 @@
       "hash": "2691b7d9e54b76af3e7740cc7f04fd53f2d13ef51f6f1751597de95fd9dcd140",
       "stamp": "2026-12-15T08:42:08.000Z"
     }
-  ]
+  ],
+  "badgeContractId": "CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF",
+  "badgeDeployHash": "971dd6b5b5ca6103e10c4e5a037cfd240e922f87a5ee0832d9d871a31d977376",
+  "badgeBindingHash": "9c81b8cbe3ab05114c59995096f5382f308cac90b1c9de5560864cc09ac03ea7",
+  "badgeProof": {
+    "day": 20802,
+    "tokenId": 0,
+    "player": "GDZUMS7QQZ2LTNMZZP6D66H2GT7TVOVSCUFWJZ44QYGAJXUBY27IQ5FJ",
+    "recipient": "GBQUUVWBDWYEZLRDN3WWN67KFZY7HXUD2CC2LSXDIADGBO24FGW42JQZ",
+    "startHash": "2a5544e65bf7c6916eda2688d6a609cea1f0b147cad2667f97ede3074134a46b",
+    "mintHash": "fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0",
+    "transferHash": "9beb9bd82fb2d00c14460803c71487969d4bc653da6c957abd67246a907aa0a8",
+    "moves": 257,
+    "finalScore": 4840,
+    "maxTile": 512,
+    "modifier": 2
+  }
 }

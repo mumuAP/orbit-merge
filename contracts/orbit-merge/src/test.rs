@@ -365,3 +365,210 @@ fn auth_required() {
     assert!(c.try_start_run(&p).is_err());
     assert_eq!(c.get_attempts(&100, &p), 0);
 }
+mod badges {
+    use super::*;
+    mod nft {
+        soroban_sdk::contractimport!(file = "../../target/wasm32v1-none/release/orbit_badge.wasm");
+    }
+
+    fn pair(e: &Env) -> (OrbitClient<'_>, nft::Client<'_>, Address) {
+        let (id, p) = setup(e);
+        let g = OrbitClient::new(e, &id);
+        let badge = e.register(nft::WASM, (id,));
+        g.set_badge_contract(&p, &badge);
+        (g, nft::Client::new(e, &badge), p)
+    }
+
+    // Use an actual start and legal moves. Stop at the first 512.
+    fn play(e: &Env, g: &OrbitClient, p: &Address) -> RunResult {
+        let a = g.start_run(p);
+        let mut state = initial_board(a.seed, a.modifier);
+        let mut path = Vec::new();
+        for d in strong(a.seed, a.modifier) {
+            apply_move(&mut state, d as u32).unwrap();
+            path.push(d);
+            if state.max_tile >= 512 {
+                break;
+            }
+        }
+        e.ledger().set_timestamp(a.start_ts + 600);
+        let r = g.submit_run(p, &(path.len() as u32), &Bytes::from_slice(e, &pack(&path)));
+        assert!(r.bh_reached);
+        r
+    }
+
+    #[test]
+    fn collection_identity() {
+        let e = Env::default();
+        let (g, n, _) = pair(&e);
+        assert_eq!(n.game(), g.address);
+        assert_eq!(n.name(), String::from_str(&e, "Orbit Merge Black Hole"));
+        assert_eq!(n.symbol(), String::from_str(&e, "OMBH"));
+    }
+    #[test]
+    fn no_badge_for_small_run() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        let a = g.start_run(&p);
+        e.ledger().set_timestamp(a.start_ts + 30);
+        let b = Bytes::from_slice(&e, &pack(&simple(a.seed, a.modifier, 1)));
+        assert!(!g.submit_run(&p, &1, &b).bh_reached);
+        assert_eq!(n.total_supply(), 0);
+        assert_eq!(g.badge_of(&p, &a.day), None);
+    }
+    #[test]
+    fn black_hole_mints() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        let r = play(&e, &g, &p);
+        let id = g.badge_of(&p, &100).unwrap();
+        assert_eq!(n.owner_of(&id), p);
+        let m = n.achievement(&id);
+        assert_eq!(
+            (
+                m.player,
+                m.final_score,
+                m.day,
+                m.moves,
+                m.modifier,
+                m.min_tile
+            ),
+            (p, r.final_score, 100, r.moves, g.day_modifier(&100), 512)
+        );
+    }
+    #[test]
+    fn repeat_keeps_first_metadata() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        play(&e, &g, &p);
+        let id = g.badge_of(&p, &100).unwrap();
+        let old = n.achievement(&id);
+        play(&e, &g, &p);
+        assert_eq!(g.get_stats(&p).black_holes, 2);
+        assert_eq!(n.total_supply(), 1);
+        assert_eq!(n.achievement(&id), old);
+    }
+    #[test]
+    fn next_day_mints() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        play(&e, &g, &p);
+        e.ledger().set_timestamp(101 * 86400);
+        play(&e, &g, &p);
+        assert_ne!(g.badge_of(&p, &100).unwrap(), g.badge_of(&p, &101).unwrap());
+        assert_eq!(n.balance(&p), 2);
+    }
+    #[test]
+    fn distinct_players() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        let q = Address::generate(&e);
+        play(&e, &g, &p);
+        play(&e, &g, &q);
+        assert_eq!(n.total_supply(), 2);
+        assert_ne!(g.badge_of(&p, &100), g.badge_of(&q, &100));
+    }
+    #[test]
+    fn transfer_updates_collection() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        let q = Address::generate(&e);
+        play(&e, &g, &p);
+        let id = g.badge_of(&p, &100).unwrap();
+        n.transfer(&p, &q, &id);
+        assert_eq!(n.owner_of(&id), q);
+        assert_eq!(n.balance(&p), 0);
+        assert_eq!(
+            n.collection(&q, &0).get(0).unwrap(),
+            (id, n.achievement(&id))
+        );
+        assert_eq!(n.achievement(&id).player, p);
+        assert!(n.collection(&q, &1).is_empty());
+    }
+    #[test]
+    fn transfer_never_reopens_mint() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        let q = Address::generate(&e);
+        play(&e, &g, &p);
+        let id = g.badge_of(&p, &100).unwrap();
+        n.transfer(&p, &q, &id);
+        play(&e, &g, &p);
+        assert_eq!(g.badge_of(&p, &100), Some(id));
+        assert_eq!(n.balance(&p), 0);
+        assert_eq!(n.owner_of(&id), q);
+    }
+    #[test]
+    fn direct_mint_rejected() {
+        let e = Env::default();
+        let (_, n, p) = pair(&e);
+        e.mock_auths(&[]);
+        assert!(n.try_mint(&p, &100, &1000, &300, &0).is_err());
+        assert_eq!(n.total_supply(), 0);
+    }
+    #[test]
+    fn unauthorized_transfer_rejected() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        play(&e, &g, &p);
+        let id = g.badge_of(&p, &100).unwrap();
+        e.mock_auths(&[]);
+        assert!(n.try_transfer(&p, &Address::generate(&e), &id).is_err());
+        assert_eq!(n.owner_of(&id), p);
+    }
+    #[test]
+    fn wrong_owner_rejected() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        play(&e, &g, &p);
+        let id = g.badge_of(&p, &100).unwrap();
+        assert!(n.try_transfer(&Address::generate(&e), &p, &id).is_err());
+        assert_eq!(n.owner_of(&id), p);
+    }
+    #[test]
+    fn binding_is_permanent() {
+        let e = Env::default();
+        let (g, _, p) = pair(&e);
+        assert_eq!(
+            g.try_set_badge_contract(&p, &Address::generate(&e)),
+            Err(Ok(Error::ERR_ALREADY_SET))
+        );
+    }
+    #[test]
+    fn missing_badge_preserves_score() {
+        let e = Env::default();
+        let (id, p) = setup(&e);
+        let g = OrbitClient::new(&e, &id);
+        let r = play(&e, &g, &p);
+        assert_eq!(g.get_stats(&p).best_score, r.final_score);
+        assert_eq!(g.badge_of(&p, &100), None);
+    }
+    #[test]
+    fn rejected_mint_preserves_score_and_replay() {
+        let e = Env::default();
+        let (id, p) = setup(&e);
+        let g = OrbitClient::new(&e, &id);
+        // Wrong game address: nested authorization cannot succeed.
+        let other = e.register(Orbit, (p.clone(),));
+        let bad = e.register(nft::WASM, (other,));
+        g.set_badge_contract(&p, &bad);
+        let r = play(&e, &g, &p);
+        assert_eq!(g.get_board(&100).get(0).unwrap().final_score, r.final_score);
+        assert_eq!(g.get_replay(&100, &p).unwrap().move_count, r.moves);
+        assert_eq!(g.get_stats(&p).black_holes, 1);
+        assert!(g.get_active_run(&p).is_none());
+        assert_eq!(g.badge_of(&p, &100), None);
+    }
+    #[test]
+    fn forged_run_cannot_mint() {
+        let e = Env::default();
+        let (g, n, p) = pair(&e);
+        let a = g.start_run(&p);
+        e.ledger().set_timestamp(a.start_ts + 100);
+        assert!(g
+            .try_submit_run(&p, &1, &Bytes::from_array(&e, &[255]))
+            .is_err());
+        assert_eq!(n.total_supply(), 0);
+        assert_eq!(g.get_stats(&p).runs, 0);
+    }
+}

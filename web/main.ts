@@ -109,9 +109,68 @@ async function task(
     document.body.classList.remove("busy");
   }
 }
+const medals = () => t("My Badges", "我的徽章");
+let holdings: net.Badge[] = [],
+  offset = 0,
+  holder = "",
+  publicBadge = false;
+let earnedId: number | null | undefined;
+let lookupDone = false;
+const iconsByDay = new Map<string, number>();
+function medal(player: string) {
+  const id = iconsByDay.get(day + "." + player);
+  return id === undefined
+    ? ""
+    : `<a class="medal" href="?badge=${id}" target="_blank" rel="noopener" title="${t("Earned badge", "获得徽章")} #${id}" aria-label="${t("Earned badge", "获得徽章")} #${id}">✦</a>`;
+}
+function gallery() {
+  const title = t("Black Hole Survivor", "黑洞幸存者");
+  const empty = net.mock
+    ? t("Simulation only", "仅限模拟")
+    : !net.enabled
+      ? error("offline")
+      : offset
+        ? t("End of collection", "没有更多徽章")
+        : t("No badges in this wallet yet.", "这个钱包暂未持有徽章。");
+  return `<section class="panel gallery"><label>OMBH · STELLAR TESTNET</label><h2>${publicBadge ? title : medals()}</h2>
+ <small>${holder ? t("Current owner", "当前持有人") + " · " + esc(short(holder)) : ""}</small>
+ ${
+   holdings
+     .map(
+       ([
+         id,
+         m,
+       ]) => `<article class="token"><i aria-hidden="true"></i><div><b>${title} #${id}</b>
+ <small>${new Date(m.day * 86400000).toISOString().slice(0, 10)} UTC · ${mode(m.modifier)}</small>
+ <strong>${m.final_score} ${t("points", "分")} · ${m.moves} ${t("moves", "步")}</strong>
+ <small>${t("Earned by", "获得者")} ${esc(short(m.player))} · ≥${m.min_tile}</small></div></article>`,
+     )
+     .join("") || `<p>${empty}</p>`
+ }
+ <p>${t("Reach 512 in a verified ranked run. One badge per player per UTC day. Transfers change ownership, not the original achievement.", "排位合出 512 并通过合约验证，每个玩家每个 UTC 日限领一枚。转让会改变持有人，原始成绩仍归获得者。")}</p>
+ <small>${t("Verified gameplay can include bots.", "合约验证对局，机器人也能获得徽章。")}</small>
+ <a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/${net.badgeId}">${t("Badge contract", "徽章合约")} ↗</a>
+ <div class="actions">${offset ? btn("previous", t("Previous", "上一页"), "pill") : ""}${holdings.length === 10 ? btn("nextBadges", t("Next", "下一页"), "pill") : ""}
+ ${publicBadge ? btn("myCollection", medals(), "pill") : net.enabled && !net.mock ? btn("exampleBadge", t("View badge #0", "查看徽章 #0"), "pill") : ""}</div>
+ ${btn("back", "← " + t("Home", "首页"), "secondary")}</section>`;
+}
+async function showBadges(page = 0, id?: number) {
+  modal.close();
+  if (id !== undefined) {
+    const { record, owner } = await net.inspectBadge(id);
+    holder = owner;
+    holdings = [[id, record]];
+  } else {
+    holdings = net.enabled ? await net.collection(page) : [];
+    holder = net.mock ? "" : net.address;
+  }
+  offset = page;
+  publicBadge = id !== undefined;
+  go("badges");
+}
 function top() {
   return `<header>${btn("home", '<i class="logo"></i>ORBIT <em>MERGE</em>', "wordmark")}<nav>
- ${btn("leader", leaders(), "navlink") + btn("help", help(), "navlink") + btn("lang", zh ? "EN" : "中文", "pill") + btn("menu", "☰", "menu")}</nav></header>`;
+ ${btn("leader", leaders(), "navlink") + btn("badges", medals(), "navlink") + btn("help", help(), "navlink") + btn("lang", zh ? "EN" : "中文", "pill") + btn("menu", "☰", "menu")}</nav></header>`;
 }
 function render() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
@@ -121,13 +180,15 @@ function render() {
     '<div id="progress" role="status"></div><main></main>' +
     `<footer><span><b class="dot"></b>${net.mock ? t("LOCAL SIMULATION", "本地模拟") : net.enabled ? "STELLAR TESTNET" : t("OFFLINE READY", "可离线游玩")}</span><span>${t("Testnet demo, no real value", "测试网演示，无真实价值")}</span>${btn("about", t("About", "关于"))}</footer>`;
   el("main").innerHTML =
-    view === "home"
-      ? home()
-      : view === "result"
-        ? summary()
-        : view === "leader"
-          ? leader()
-          : game();
+    view === "badges"
+      ? gallery()
+      : view === "home"
+        ? home()
+        : view === "result"
+          ? summary()
+          : view === "leader"
+            ? leader()
+            : game();
   paint();
 }
 function go(v: string) {
@@ -163,7 +224,7 @@ function home() {
          .slice(0, 3)
          .map(
            (r, i) =>
-             `<div>${i + 1} · ${short(r.player)}　${r.final_score}</div>`,
+             `<div>${i + 1} · ${short(r.player)}${medal(r.player)}　${r.final_score}</div>`,
          )
          .join("")
      : `<h3>${net.enabled ? (connected ? t("No scores yet", "暂无分数") : t("Unavailable", "暂不可用")) : t("Offline", "已离线")}</h3>`
@@ -422,6 +483,16 @@ async function refresh(target = today) {
   connected = false;
   if (net.enabled) {
     const list = await net.board(target);
+    await Promise.all(
+      list
+        .filter((x) => x.bh)
+        .map(async (x) => {
+          const key = target + "." + x.player;
+          if (iconsByDay.has(key)) return;
+          const id = await net.earned(x.player, target);
+          if (id != null) iconsByDay.set(key, id);
+        }),
+    );
     if (day === target) {
       rows = list;
       connected = true;
@@ -436,7 +507,15 @@ async function finish() {
   if (localStorage.getItem(storeKey(r)) !== loaded) throw Error("save");
   if (r.mode === "ranked") tx = await net.verify(r, result(state!), true);
   discard(r);
+  earnedId = undefined;
+  lookupDone = false;
   go("result");
+  if (tx && result(state!).bh_reached) {
+    earnedId = await net.earned(r.owner, r.day);
+    lookupDone = true;
+    if (earnedId != null) iconsByDay.set(r.day + "." + r.owner, earnedId);
+    render();
+  }
   if (net.enabled) {
     await refresh();
     render();
@@ -457,7 +536,7 @@ function summary() {
  <h2>${s.game_over ? t("Orbit collapsed", "轨道坍缩") : t("Score banked", "收分成功")}</h2>
  <div class="results"><div><label>${t("Your score", "本局得分")}</label><strong>${res.final_score}</strong><small>${s.game_over ? s.score + t(" raw · halved", " 原始分 · 已减半") : t("Full score", "全额保留")}</small></div>
  <div><label>${t("Today’s best", "今日最高")}</label><strong>${connected ? (rows[0]?.final_score ?? t("First?", "虚位以待")) : "—"}</strong><small>${connected ? leaders() : t("Offline", "离线")}</small></div>
- <div><label>${t("Black hole badge", "黑洞徽章")}</label><strong>${res.bh_reached ? "✓" : "512"}</strong><small>${res.bh_reached ? t("Reached · badge unavailable", "已达成，徽章未开放") : t("Reach 512", "目标 512")}</small></div></div>
+ <div><label>${t("Black hole badge", "黑洞徽章")}</label><strong>${earnedId != null ? "#" + earnedId : res.bh_reached ? "✓" : "512"}</strong><small>${res.bh_reached ? (!rank || net.mock ? t("Ranked only", "仅排位可领") : earnedId != null ? t("Earned for this UTC day", "本日已获得") : !lookupDone ? t("Checking…", "查询中…") : earnedId === null ? t("Score saved · no mint", "已记分，未铸造") : t("Check My Badges", "请查看我的徽章")) : t("Reach 512", "目标 512")}</small></div></div>
  <p>${mode(r.modifier)} · ${s.moves} ${t("moves", "步")} · ${t("Best tile", "最高")} ${s.max_tile} ${id < 0 ? "" : " · #" + (id + 1)}</p>
  ${tx ? `<a href="${txLink()}" target="_blank" rel="noopener">${tx}</a>` : ""}
  ${rank && !left ? error("9") : ""}${big("again", t("Play again", "再来一局"), rank && !left)}
@@ -466,7 +545,7 @@ function summary() {
 }
 function leader() {
   return `<section class="panel"><label>UTC · TOP 10</label><h2>${leaders()}</h2><input type="date" id="day" value="${new Date(day * 86400000).toISOString().slice(0, 10)}">
- ${rows.length ? rows.map((x, i) => `<article><b>#${i + 1}</b> ${short(x.player)} ${x.bh ? "✦" : ""}<strong>${x.final_score}</strong>${btn("replay" + i, t("Replay", "回放"))}</article>`).join("") : `<p>${net.enabled ? (connected ? t("No scores yet.", "暂无成绩。") : error("rpc")) : error("offline")}</p>`}
+ ${rows.length ? rows.map((x, i) => `<article><b>#${i + 1}</b> ${short(x.player)} ${medal(x.player)}<strong>${x.final_score}</strong>${btn("replay" + i, t("Replay", "回放"))}</article>`).join("") : `<p>${net.enabled ? (connected ? t("No scores yet.", "暂无成绩。") : error("rpc")) : error("offline")}</p>`}
  ${btn("back", "← " + t("Home", "首页"), "secondary")}</section>`;
 }
 function tick() {
@@ -548,6 +627,16 @@ async function init() {
     [today, today + 1].map(async (x) => Number((await daySeed(x)) % 4n)),
   );
   render();
+  const token = net.flags.get("badge");
+  if (
+    net.enabled &&
+    token !== null &&
+    /^\d{1,10}$/.test(token) &&
+    Number(token) <= 4294967295
+  ) {
+    await task(() => showBadges(0, Number(token)));
+    return;
+  }
   if (net.flags.has("seed") || net.flags.has("mod")) await begin(false, true);
   if (net.enabled)
     await task(async () => {
@@ -564,10 +653,16 @@ document.addEventListener("click", async (e) => {
       toggle();
       render();
     }
+    if (["badges", "mobileBadges", "myCollection"].includes(id))
+      await task(() => showBadges());
+    if (id === "exampleBadge") await task(() => showBadges(0, 0));
+    if (id === "previous" || id === "nextBadges")
+      await task(() => showBadges(offset + (id === "previous" ? -10 : 10)));
     if (id === "menu")
       dialog(
         btn("help", help(), "secondary") +
           btn("leader", leaders(), "secondary") +
+          btn("mobileBadges", medals(), "secondary") +
           btn("about", t("About", "关于"), "secondary"),
       );
     if (id === "guide" || id === "tutorial") guide(0);

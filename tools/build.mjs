@@ -20,6 +20,7 @@ const js = files
   .find((x) => x.type === "chunk")
   .code.replace(/<\/script/gi, "<\\/script");
 const page = html
+  .replace(/\r\n?/g, "\n")
   .replace(/<script[^>]+src=.*?<\/script>/, "")
   .replace(/<link rel="stylesheet"[^>]+>/, () => "<style>" + css + "</style>")
   .replace("</body>", () => "<script>" + js + "</script></body>");
@@ -35,5 +36,6 @@ fs.writeFileSync(
     () => "<!--\n" + notices.replaceAll("--", "—") + "\n--></head>",
   ),
 );
+fs.copyFileSync("web/public/favicon.svg", "docs/favicon.svg");
 fs.copyFileSync("deployments/testnet.json", "docs/testnet.json");
 console.log("Standalone HTML bytes", fs.statSync("docs/index.html").size);

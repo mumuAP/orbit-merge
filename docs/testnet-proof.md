@@ -19,6 +19,29 @@ CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4
 PASS testnet parity 32/32 CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4 2026-12-15T08:42:41.863Z
 
 
+## Black Hole Survivor
+
+Release checks passed on 2026-12-15. The testnet parity check matched 32 of 32 randomly generated runs. RPC reads confirmed the game binding, award #0, achievement metadata and current owner. The Rust suite passed 26 tests plus two separately run Wasm metering tests.
+
+[Orbit Merge Black Hole (OMBH)](https://stellar.expert/explorer/testnet/contract/CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF) · `CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF`
+
+The core-v1 game was not replaced. The badge Wasm SHA-256 is `06b730f4e168e2ce4ace116d9d98d5df75d3f9f5a1f1e4b07bf0b1658acf32ed`. All five transactions returned SUCCESS. Their signed envelope hashes and target contracts were checked against the testnet RPC.
+
+|2026-12-15 UTC|Ledger|Action and transaction|
+|---|---:|---|
+|09:35:18|6260733|[Deploy badge · 971dd6b5b5ca6103e10c4e5a037cfd240e922f87a5ee0832d9d871a31d977376](https://stellar.expert/explorer/testnet/tx/971dd6b5b5ca6103e10c4e5a037cfd240e922f87a5ee0832d9d871a31d977376)|
+|09:35:48|6260739|[Bind once · 9c81b8cbe3ab05114c59995096f5382f308cac90b1c9de5560864cc09ac03ea7](https://stellar.expert/explorer/testnet/tx/9c81b8cbe3ab05114c59995096f5382f308cac90b1c9de5560864cc09ac03ea7)|
+|09:36:13|6260744|[Start run · 2a5544e65bf7c6916eda2688d6a609cea1f0b147cad2667f97ede3074134a46b](https://stellar.expert/explorer/testnet/tx/2a5544e65bf7c6916eda2688d6a609cea1f0b147cad2667f97ede3074134a46b)|
+|09:37:43|6260762|[Submit and mint #0 · fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0](https://stellar.expert/explorer/testnet/tx/fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0)|
+|09:38:18|6260769|[Transfer #0 · 9beb9bd82fb2d00c14460803c71487969d4bc653da6c957abd67246a907aa0a8](https://stellar.expert/explorer/testnet/tx/9beb9bd82fb2d00c14460803c71487969d4bc653da6c957abd67246a907aa0a8)|
+
+The start receipt supplied game seed `2662142702200687065` and Solar Wind (2) for UTC day 20802. Reproduce the search with `node tools/solve.mjs 2662142702200687065 2`. A width-40 beam search reached 512 in 257 legal moves and banked 4,840 points. Both the preflight simulation and a replay of the actual signed moves matched the full result. The submission budget was 11,076,904 instructions. RunSubmitted, BlackHole and NFT mint events occurred in the same transaction. A verified run does not establish human play.
+
+- Original player and first owner of token 0 was `GDZUMS7QQZ2LTNMZZP6D66H2GT7TVOVSCUFWJZ44QYGAJXUBY27IQ5FJ`.
+- After transfer, owner_of(0) returned `GBQUUVWBDWYEZLRDN3WWN67KFZY7HXUD2CC2LSXDIADGBO24FGW42JQZ`.
+- The sender's collection was empty. The recipient's collection contained #0 with the original player, day 20802, score 4840, modifier 2, 257 moves and minimum tile 512. The game receipt reported an exact maximum of 512.
+- [Live owner and achievement](https://mumuap.github.io/orbit-merge/?badge=0) · [Collection screenshot](badge.png). Ownership may change again. The original player's daily award stays recorded.
+
 ## Built-in wallet
 
 On December 15, 2026 a fresh Edge profile with extensions disabled opened the standalone game. The browser generated a local test wallet (GDAUQ…ZLC7). Horizon returned 404 for the new public address, then Friendbot returned 200. Automated keyboard input played Solar Wind on the live testnet. The result screen showed 168 points, 28 moves, best tile 32 and rank 4 at settlement.
