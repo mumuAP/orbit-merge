@@ -1,0 +1,147 @@
+# Testnet evidence
+
+CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4
+
+- 2026-12-15T08:36:23.000Z deploy [28a976ce08f6e01dd235fe31e5419e762be3e85597264de0e392db27263b49ee](https://stellar.expert/explorer/testnet/tx/28a976ce08f6e01dd235fe31e5419e762be3e85597264de0e392db27263b49ee)
+
+- 2026-12-15T08:36:33.000Z start_run [9f006e217465cd72eea29b32c97e07ccf92c921c5d5a291f8acfd0a16b291554](https://stellar.expert/explorer/testnet/tx/9f006e217465cd72eea29b32c97e07ccf92c921c5d5a291f8acfd0a16b291554)
+
+- 2026-12-15T08:37:03.000Z submit_run [3d893469a0cba874bd703b01b087532d503b62ecda2eee271b702b9b3a3eb1df](https://stellar.expert/explorer/testnet/tx/3d893469a0cba874bd703b01b087532d503b62ecda2eee271b702b9b3a3eb1df)
+
+- 2026-12-15T08:37:18.000Z start_run [8e8163881a28f3461150d556305945e4526bd5d700c9f2814fb118b20cbf86e6](https://stellar.expert/explorer/testnet/tx/8e8163881a28f3461150d556305945e4526bd5d700c9f2814fb118b20cbf86e6)
+
+- 2026-12-15T08:38:03.000Z submit_run [f156005116c75d887350e65fe1f7cfc98d3dfe8e50b8ab31d72e107e577c575b](https://stellar.expert/explorer/testnet/tx/f156005116c75d887350e65fe1f7cfc98d3dfe8e50b8ab31d72e107e577c575b)
+
+- 2026-12-15T08:40:18.000Z start_run [1d085156bf912d79a81836f78f91c210092874509b73342b38b1c5d13ab1ecd2](https://stellar.expert/explorer/testnet/tx/1d085156bf912d79a81836f78f91c210092874509b73342b38b1c5d13ab1ecd2)
+
+- 2026-12-15T08:42:08.000Z submit_run [2691b7d9e54b76af3e7740cc7f04fd53f2d13ef51f6f1751597de95fd9dcd140](https://stellar.expert/explorer/testnet/tx/2691b7d9e54b76af3e7740cc7f04fd53f2d13ef51f6f1751597de95fd9dcd140)
+
+PASS testnet parity 32/32 CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4 2026-12-15T08:42:41.863Z
+
+
+## Built-in wallet
+
+On December 15, 2026 a fresh Edge profile with extensions disabled opened the standalone game. The browser generated a local test wallet (GDAUQ…ZLC7). Horizon returned 404 for the new public address, then Friendbot returned 200. Automated keyboard input played Solar Wind on the live testnet. The result screen showed 168 points, 28 moves, best tile 32 and rank 4 at settlement.
+
+- [start_run · 7618d910eeff569d948713d5e4ba54e5b8ff20990ae87a5601fb5fd67e280459](https://stellar.expert/explorer/testnet/tx/7618d910eeff569d948713d5e4ba54e5b8ff20990ae87a5601fb5fd67e280459)
+- [submit_run · da472c31f38b815feed7cd0efe6ff7200ad5dc33adae6c6640aabb8fee6294da](https://stellar.expert/explorer/testnet/tx/da472c31f38b815feed7cd0efe6ff7200ad5dc33adae6c6640aabb8fee6294da)
+
+Both receipts returned SUCCESS. The start closed at 08:54:38 UTC in ledger 6260245 and the submission at 08:55:08 UTC in ledger 6260251. We recomputed both transaction hashes, checked the contract and common player address, then replayed the signed move bytes from the confirmed seed. All result fields and board cells matched. [Browser result](wallet-result.png)
+
+## CLI receipt checks
+
+All seven returned SUCCESS. The signed envelopes hashed to the listed IDs on the testnet passphrase. Replaying the submitted directions with the confirmed seeds in TypeScript reproduced all three contract results, including every board cell. These were scripted games on UTC day 20802 (Solar Wind).
+
+|Player|Moves|Outcome|Final score|Best tile|Signed bytes|Submission instruction budget|
+|---|---:|---|---:|---:|---:|---:|
+|Alice|30|Bank|188|32|968|1,983,226|
+|Bob|82|Collapse|288|32|1,000|4,077,019|
+|Carol|347|Collapse|2,276|256|1,128|14,199,219|
+
+All three confirmed seeds differed from their preflight predictions and matched the saved replays. A transient 502 while reading Bob's replay required a read-only recovery. His active fields below come from the confirmed start receipt. No transaction was repeated.
+
+## Start predictions, confirmed runs, board and replay snapshots
+
+```json
+[
+  {
+    "at": "2026-12-15T08:37:04.938Z",
+    "prediction": "{\"day\":20802,\"modifier\":2,\"seed\":1650443891789162342,\"start_ts\":1797323783}",
+    "active": "{\"day\":20802,\"modifier\":2,\"seed\":4059346698861547899,\"start_ts\":1797323793}",
+    "r": {
+      "bh_reached": false,
+      "board": [
+        5,
+        3,
+        2,
+        1,
+        4,
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        1
+      ],
+      "final_score": 188,
+      "game_over": false,
+      "max_tile": 32,
+      "moves": 30,
+      "score": 188
+    },
+    "board": "[{\"bh\":false,\"collapsed\":false,\"final_score\":188,\"max_tile\":32,\"moves\":30,\"player\":\"GDZUMS7QQZ2LTNMZZP6D66H2GT7TVOVSCUFWJZ44QYGAJXUBY27IQ5FJ\"}]",
+    "replay": "{\"modifier\":2,\"move_count\":30,\"packed\":\"cbc03b3f0c330f0d\",\"seed\":4059346698861547899}"
+  },
+  {
+    "at": "2026-12-15T08:40:00.500Z",
+    "prediction": "{\"day\":20802,\"modifier\":2,\"seed\":4616430917880945027,\"start_ts\":1797323828}",
+    "active": "{\"day\":20802,\"modifier\":2,\"seed\":\"16864042313734799101\",\"start_ts\":\"1797323838\"}",
+    "r": {
+      "bh_reached": false,
+      "board": [
+        5,
+        2,
+        1,
+        4,
+        3,
+        5,
+        4,
+        2,
+        5,
+        4,
+        3,
+        1,
+        4,
+        3,
+        1,
+        2
+      ],
+      "final_score": 288,
+      "game_over": true,
+      "max_tile": 32,
+      "moves": 82,
+      "score": 576
+    },
+    "board": "[{\"bh\":false,\"collapsed\":true,\"final_score\":288,\"max_tile\":32,\"moves\":82,\"player\":\"GBQUUVWBDWYEZLRDN3WWN67KFZY7HXUD2CC2LSXDIADGBO24FGW42JQZ\"},{\"bh\":false,\"collapsed\":false,\"final_score\":188,\"max_tile\":32,\"moves\":30,\"player\":\"GDZUMS7QQZ2LTNMZZP6D66H2GT7TVOVSCUFWJZ44QYGAJXUBY27IQ5FJ\"}]",
+    "replay": "{\"modifier\":2,\"move_count\":82,\"packed\":\"3fffff3f3fff3ff73ddf40fff3fdfccf7dfc0cff0f\",\"seed\":16864042313734799101}"
+  },
+  {
+    "at": "2026-12-15T08:42:09.625Z",
+    "prediction": "{\"day\":20802,\"modifier\":2,\"seed\":175290692677054154,\"start_ts\":1797324003}",
+    "active": "{\"day\":20802,\"modifier\":2,\"seed\":10876306432496838207,\"start_ts\":1797324018}",
+    "r": {
+      "bh_reached": false,
+      "board": [
+        3,
+        8,
+        7,
+        4,
+        1,
+        7,
+        5,
+        1,
+        7,
+        6,
+        4,
+        2,
+        3,
+        4,
+        3,
+        1
+      ],
+      "final_score": 2276,
+      "game_over": true,
+      "max_tile": 256,
+      "moves": 347,
+      "score": 4552
+    },
+    "board": "[{\"bh\":false,\"collapsed\":true,\"final_score\":2276,\"max_tile\":256,\"moves\":347,\"player\":\"GDKXGEF5K5LBU4NEB5IZ22DSKLZJAVM2XJ4CEPC6LXV4VXPL22UHYPHK\"},{\"bh\":false,\"collapsed\":true,\"final_score\":288,\"max_tile\":32,\"moves\":82,\"player\":\"GBQUUVWBDWYEZLRDN3WWN67KFZY7HXUD2CC2LSXDIADGBO24FGW42JQZ\"},{\"bh\":false,\"collapsed\":false,\"final_score\":188,\"max_tile\":32,\"moves\":30,\"player\":\"GDZUMS7QQZ2LTNMZZP6D66H2GT7TVOVSCUFWJZ44QYGAJXUBY27IQ5FJ\"}]",
+    "replay": "{\"modifier\":2,\"move_count\":347,\"packed\":\"6cc343f083d303f0cfcc4f1c3f4cc0f323cf3cc30c33cfeccc3f37ffc4301f0b40c0304ff3ffcd7c3ccfff711cffbf030f0cfe7fcccecbc20002fe0eefe032c00cc03c0c030c0cff0c330c103f010cb783fce2bcb8d000\",\"seed\":10876306432496838207}"
+  }
+]
+```

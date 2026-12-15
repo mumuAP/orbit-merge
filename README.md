@@ -1,0 +1,106 @@
+# Orbit Merge
+
+Slide stars toward a 512 Black Hole in a daily cosmic puzzle. Bank your score or risk losing half on collapse.
+
+## Demo
+
+**Testnet demo, no real value.** [Open the standalone HTML](docs/index.html) locally or double-click `Play.cmd` on Windows. Download the HTML before opening it from a source viewer. All art and fonts are embedded. No account, server or network is needed for practice. The testnet contract is live. Ranked play works without an extension. There is no hosted page.
+
+### Play ranked without installing a wallet
+
+Open the game online and choose **Play today’s orbit**. The browser creates a disposable Stellar testnet keypair on first use, saves it in localStorage and requests free test XLM from Friendbot when the account is missing. The first start waits for funding. If funding fails, select ranked play again to retry with the same address. Offline practice works independently. Reconnect and reload after an offline start.
+
+The home screen shows a shortened public address. **Copy address** copies the full public address. **Reset wallet** asks for confirmation before replacing the key permanently. Finish any ranked run first. To use an existing funded testnet account instead, select **Freighter** and approve the connection when starting ranked play. Switching providers preserves the built-in wallet.
+
+![Orbit Merge home](docs/home.png)
+
+![A local 512 run](docs/black-hole.png)
+
+[Mobile play screenshot](docs/mobile-play.png)
+
+## How to play
+
+Choose Practice and a modifier. Optionally type an unsigned 64-bit seed. Arrow keys, WASD, on-screen arrows and swipes slide the whole grid. Equal tiles merge once per turn, awarding their new value. Each legal turn spawns another tile. The first 512 adds 500 points. You can bank after one move. A blocked board halves the entire score, even the bonus. The cap is 2,048 moves. Practice has undo until the run ends. Reopen Practice in the same browser to resume or explicitly abandon your saved run.
+
+The UTC day selects a rule from SHA-256 of the domain and big-endian day number. Clear Skies spawns a 4 with 10% probability. Nebula raises it to 18%. Solar Wind adds an extra spawn every 24 turns if space permits. Supernova removes the smallest tile every 96 turns, breaking ties in reading order. Use the language control for English or Chinese. The question mark opens the guide. Shift+D opens the run log during play, leaving lowercase D free for moving right.
+
+## Why Stellar
+
+A score alone cannot show how someone played. The Soroban contract accepts packed directions, reconstructs the grid from its stored seed, rejects impossible moves and computes the score. Anyone can replay a top-ten entry with the read-only simulate method. There is no score server or zero-knowledge prover. There is no badge contract. Reaching 512 gives a score bonus only.
+
+## Architecture
+
+```text
+Keyboard / touch -> TypeScript engine -> local save -> practice result
+                          |
+                      2 bits/move
+                          v
+Built-in / Freighter -> simulate submit_run -> compare every field -> sign on testnet
+                          |
+             Soroban Rust fixed-array replay
+                          |
+           daily top ten + replay bytes + stats
+```
+
+The real adapter is gated by a public contract ID. The separate `?mock=1` tab-local simulation exercises ranked UI with a fixed seed and no wallet. It creates no public record. `?seed=77&mod=3` starts deterministic practice if the save slot is empty.
+
+## Contract IDs and testnet transactions
+
+[Orbit Merge on Stellar testnet](https://stellar.expert/explorer/testnet/contract/CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4) · `CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4`
+
+A browser run with the built-in wallet banked 168 points after 28 moves. [Browser test evidence](docs/testnet-proof.md#built-in-wallet) · [Result screenshot](docs/wallet-result.png)
+
+- [start_run · 7618d910eeff569d948713d5e4ba54e5b8ff20990ae87a5601fb5fd67e280459](https://stellar.expert/explorer/testnet/tx/7618d910eeff569d948713d5e4ba54e5b8ff20990ae87a5601fb5fd67e280459)
+- [submit_run · da472c31f38b815feed7cd0efe6ff7200ad5dc33adae6c6640aabb8fee6294da](https://stellar.expert/explorer/testnet/tx/da472c31f38b815feed7cd0efe6ff7200ad5dc33adae6c6640aabb8fee6294da)
+
+Three additional CLI runs were verified on December 15, 2026. [Public configuration](deployments/testnet.json) · [Receipts, leaderboard and replays](docs/testnet-proof.md)
+
+- 2026-12-15T08:36:23.000Z deploy [28a976ce08f6e01dd235fe31e5419e762be3e85597264de0e392db27263b49ee](https://stellar.expert/explorer/testnet/tx/28a976ce08f6e01dd235fe31e5419e762be3e85597264de0e392db27263b49ee)
+- 2026-12-15T08:36:33.000Z start_run [9f006e217465cd72eea29b32c97e07ccf92c921c5d5a291f8acfd0a16b291554](https://stellar.expert/explorer/testnet/tx/9f006e217465cd72eea29b32c97e07ccf92c921c5d5a291f8acfd0a16b291554)
+- 2026-12-15T08:37:03.000Z submit_run [3d893469a0cba874bd703b01b087532d503b62ecda2eee271b702b9b3a3eb1df](https://stellar.expert/explorer/testnet/tx/3d893469a0cba874bd703b01b087532d503b62ecda2eee271b702b9b3a3eb1df)
+- 2026-12-15T08:37:18.000Z start_run [8e8163881a28f3461150d556305945e4526bd5d700c9f2814fb118b20cbf86e6](https://stellar.expert/explorer/testnet/tx/8e8163881a28f3461150d556305945e4526bd5d700c9f2814fb118b20cbf86e6)
+- 2026-12-15T08:38:03.000Z submit_run [f156005116c75d887350e65fe1f7cfc98d3dfe8e50b8ab31d72e107e577c575b](https://stellar.expert/explorer/testnet/tx/f156005116c75d887350e65fe1f7cfc98d3dfe8e50b8ab31d72e107e577c575b)
+- 2026-12-15T08:40:18.000Z start_run [1d085156bf912d79a81836f78f91c210092874509b73342b38b1c5d13ab1ecd2](https://stellar.expert/explorer/testnet/tx/1d085156bf912d79a81836f78f91c210092874509b73342b38b1c5d13ab1ecd2)
+- 2026-12-15T08:42:08.000Z submit_run [2691b7d9e54b76af3e7740cc7f04fd53f2d13ef51f6f1751597de95fd9dcd140](https://stellar.expert/explorer/testnet/tx/2691b7d9e54b76af3e7740cc7f04fd53f2d13ef51f6f1751597de95fd9dcd140)
+
+## Resource budget
+
+Testnet simulateTransaction returned a maximum replay budget of 76,419,132 instructions across 15 simulations up to 2,048 moves. That is 19.10% of the live 400M limit. Keep one transaction below the 40% threshold. The largest signed submit_run in these three games budgeted 14,199,219 instructions for 347 moves. A full 2,048-move submission has only been tested locally. [Live measurements and reproduction](docs/RESOURCE_BUDGET.md).
+
+## Fairness and honesty
+
+The contract draws a per-run seed from env.prng at start. It becomes readable afterward. All three simulated start seeds differed from the confirmed ones. The leaderboard verifies runs, not human players. Each run draws a fresh seed, so luck affects scores. Moves and turn numbers mix into SplitMix64 to prevent a fixed spawn list. Anyone who knows their seed can still search ahead. Five starts per player per UTC day, one active run, a two-hour expiry and a four-moves-per-second average ceiling limit instant submissions. Players can use multiple addresses.
+
+Local 512 rates in percent follow. Each mode used 1,000 seeds per bot and 120 for depth-two exact-seed expectimax. No human trials are implied.
+
+|Bot|Clear|Nebula|Wind|Supernova|
+|---|---:|---:|---:|---:|
+|Random|0.1|0|0|0|
+|Corner|2.5|2.1|2.8|2.4|
+|Greedy|14.2|14.8|11.6|18.8|
+|Smart|25.2|23.7|21.9|28.0|
+|Solver|100|100|100|100|
+
+One random Clear Skies run hit 512, missing the exact zero target. A rare lucky sequence is possible. A solver could farm a future badge. Valid moves do not prove human play. Smart median run lengths were 271–300 moves and the score p90/p10 ratio was 3.90–3.96 across modes. Banking on 512 beat both waiting for collapse and stopping at 40 in every mode. Tuning used these same seeds, so these estimates describe this benchmark. [All policies and distributions](docs/TUNING.md).
+
+## Testing
+
+Run `cargo test --locked` for the Rust suite, including vector export. `npm run selftest` runs Rust, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
+
+Passed 32/32 on testnet. `node tools/verify-chain.mjs` compares 32 full results through testnet RPC simulation. It fails closed without a configured contract ID.
+
+## How to run locally
+
+For source development use Node 24.16, npm, Rust 1.100.1 with wasm32v1-none, the MSVC linker on Windows and Stellar CLI 30.0.1. See [setup](AGENTS.md) for NPM_CONFIG_CACHE and STELLAR_CONFIG_HOME. No secret environment variables are required. Run `npm ci` then `npm run dev`. Run `npm run build` for the portable HTML. Use `stellar contract build` for the contract.
+
+## Security
+
+Player actions require authorization. The constructor records the initial admin, whose only privileged operation is setting the optional badge address once. The inactive hook runs after recording the score. Replay is the sole source of score. The client compares every simulated result field before requesting a submission signature. The built-in key is stored unencrypted in this browser. Scripts on the same origin can read localStorage. Use only a trusted copy on an isolated origin. Never send real funds or reuse this key on mainnet. The app signs locally with the testnet passphrase. It never displays or uploads the private key. Funding lookups use the public address. Clearing site data or resetting the wallet can permanently remove access. Local storage can be changed or cleared. Keep the same browser and file location for continuity.
+
+## License
+
+[MIT](LICENSE), 2026 mumuAP. Orbitron and Space Grotesk are distributed under the SIL Open Font License, embedded with their notices in the HTML.
+
+## What is next
+
+Test Freighter end to end before public hosting. A transferable Black Hole badge is a future plan. No NFT is issued today.

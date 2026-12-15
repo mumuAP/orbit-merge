@@ -1,0 +1,12 @@
+WORK_PROMPT.md
+RUN_WORK.ps1
+node_modules/
+target/
+.env
+*.secret
+dist/
+.stellar/
+test_snapshots/
+.env.*
+*.log
+HANDOFF.md
