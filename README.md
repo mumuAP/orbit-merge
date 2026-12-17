@@ -96,6 +96,8 @@ Testnet simulateTransaction returned a maximum replay budget of 76,419,132 instr
 
 The contract draws a per-run seed from env.prng at start. It becomes readable afterward. All three simulated start seeds differed from the confirmed ones. The leaderboard verifies runs, not human players. Each run draws a fresh seed, so luck affects scores. Moves and turn numbers mix into SplitMix64 to prevent a fixed spawn list. Anyone who knows their seed can still search ahead. Five starts per player per UTC day, one active run, a two-hour expiry and a four-moves-per-second average ceiling limit instant submissions. Players can use multiple addresses.
 
+Collapse penalty: the contract halves the score only when the submitted moves end on a blocked board. It verifies the moves it receives and cannot see moves a player made locally but did not submit, so a player using a modified client could submit the moves up to the step before collapse and keep the full score. The official interface always submits the collapsed run, so players using it are halved. Ranked scores are therefore verified legal play, not proof that the collapse risk was unavoidable.
+
 Local 512 rates in percent follow. Each mode used 1,000 seeds per bot and 120 for depth-two exact-seed expectimax. No human trials are implied.
 
 |Bot|Clear|Nebula|Wind|Supernova|
