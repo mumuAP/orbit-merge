@@ -4,6 +4,18 @@
 
 Slide stars toward a 512 Black Hole in a daily cosmic puzzle. Bank your score or risk losing half on collapse.
 
+## 30-Second Judge Quick Reference
+
+| Check | Where to go |
+| --- | --- |
+| Live Demo | [Play Orbit Merge](https://mumuap.github.io/orbit-merge/) → **Play today’s orbit** |
+| Soroban Testnet Contract | [`CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4`](https://stellar.expert/explorer/testnet/contract/CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4) |
+| Black Hole Survivor NFT · Badge #0 | [Mint transaction](https://stellar.expert/explorer/testnet/tx/fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0) · [Current owner and achievement](https://mumuap.github.io/orbit-merge/?badge=0) |
+| Local Verification | `cargo test --locked` · 26 passed, 2 optional metering tests skipped |
+| Live Chain Verification | After `npm ci`, run `node tools/verify-chain.mjs` · **32/32** replays matched on 2026-12-28 UTC |
+
+**Wallet Status** — Use the built-in one-click disposable testnet wallet. [End-to-end testing](docs/testnet-proof.md#built-in-wallet) confirmed automatic Friendbot funding, ranked play and settlement. The optional Freighter flow has not been tested end to end. Testnet only. Never send real funds.
+
 ## How to run
 
 **From a fresh clone, run `cargo test --locked` at the repository root. The first badge test automatically builds the NFT Wasm.**
