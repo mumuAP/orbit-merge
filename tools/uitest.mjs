@@ -139,6 +139,11 @@ try {
     assert.equal(await moves(), s.moves);
   };
   if ((await text("#lang")) !== "EN") await click("lang");
+  assert.equal(await text("#sound"), "音效关");
+  await click("sound");
+  await open();
+  assert.equal(await text("#sound"), "音效开");
+  await click("sound");
   await shot("desktop");
   await click("lang");
   assert.equal(await text("#lang"), "中文");

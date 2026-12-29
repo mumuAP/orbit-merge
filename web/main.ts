@@ -3,6 +3,7 @@ import "@fontsource-variable/space-grotesk/index.css";
 import "./ui/style.css";
 import { streak, milestones } from "./profile.ts";
 import { panel, audit, tamper } from "./ui/audit.ts";
+import { sound, toggleSound, cue } from "./ui/sound.ts";
 import { sky } from "./ui/sky.ts";
 import { tr as t, zh, toggle, mode, tile, error } from "./i18n/index.ts";
 import * as net from "./chain/index.ts";
@@ -180,7 +181,7 @@ function render() {
   app.innerHTML =
     top() +
     '<div id="progress" role="status"></div><main></main>' +
-    `<footer><span><b class="dot"></b>${net.mock ? t("LOCAL SIMULATION", "本地模拟") : net.enabled ? "STELLAR TESTNET" : t("OFFLINE READY", "可离线游玩")}</span><span>${t("Testnet demo, no real value", "测试网演示，无真实价值")}</span>${btn("about", t("About", "关于"))}</footer>`;
+    `<footer><span><b class="dot"></b>${net.mock ? t("LOCAL SIMULATION", "本地模拟") : net.enabled ? "STELLAR TESTNET" : t("OFFLINE READY", "可离线游玩")}</span><span>${t("Testnet demo, no real value", "测试网演示，无真实价值")}</span>${btn("sound", sound ? t("Sound on", "音效开") : t("Sound off", "音效关"), "pill")}${btn("about", t("About", "关于"))}</footer>`;
   el("main").innerHTML =
     view === "badges"
       ? gallery()
@@ -450,6 +451,7 @@ function move(d: number) {
     save(copy);
     run = copy;
     state = next;
+    cue(next.score > s.score);
     const old = el(".board");
     const step =
       old.children[1].getBoundingClientRect().left -
@@ -811,6 +813,10 @@ document.addEventListener("click", async (e) => {
   if (!id || busy) return;
   try {
     if (id === "close" || id === "skip") modal.close();
+    if (id === "sound") {
+      toggleSound();
+      render();
+    }
     if (id === "lang") {
       toggle();
       render();

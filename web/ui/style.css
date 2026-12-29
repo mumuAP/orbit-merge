@@ -1301,3 +1301,16 @@ aside {
 .panel article {
   flex-wrap: wrap;
 }
+
+footer {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 66px;
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  footer .pill {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
