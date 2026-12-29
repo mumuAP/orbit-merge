@@ -1,6 +1,7 @@
 import "@fontsource/orbitron/latin-900.css";
 import "@fontsource-variable/space-grotesk/index.css";
 import "./ui/style.css";
+import { panel, audit, tamper } from "./ui/audit.ts";
 import { sky } from "./ui/sky.ts";
 import { tr as t, zh, toggle, mode, tile, error } from "./i18n/index.ts";
 import * as net from "./chain/index.ts";
@@ -317,7 +318,7 @@ function game() {
  <small>${t("Bank", "收分")} <b>${s.score}</b>　${t("Collapse halves it", "堵死减半")} <b>${Math.floor(s.score / 2)}</b></small></div>
  <div class="controls">${[3, 0, 2, 1].map((d) => btn("move" + d, ["↑", "→", "↓", "←"][d], "arrow")).join("")}${r.mode === "practice" ? btn("undo", "↶ " + t("Undo", "撤销"), "", !s.moves) : ""}</div><small class="hint">${t("Arrows, WASD or swipe to slide", "方向键、WASD 或滑动操作")}</small>`
  }
- </aside></section>`;
+ </aside></section>${isReplay ? panel() : ""}`;
 }
 function save(r: net.Run) {
   const key = storeKey(r);
@@ -804,7 +805,18 @@ document.addEventListener("click", async (e) => {
           start_ts: 0,
         };
         state = initial_board(BigInt(rec.seed), rec.modifier);
+        await audit(run, entry);
         go("replay");
+      });
+    if (view === "replay" && ["audit", "badBytes", "changeMove"].includes(id))
+      await task(async () => {
+        if (id === "audit")
+          await audit(
+            run!,
+            rows.find((x) => x.player === run!.owner)!,
+          );
+        else await tamper(run!, id === "badBytes");
+        render();
       });
     if (id === "speed") {
       speed = speed === 8 ? 1 : speed * 2;

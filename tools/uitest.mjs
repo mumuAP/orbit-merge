@@ -237,12 +237,12 @@ try {
   await shot("black-hole");
   await click("bank");
   await waitFor(".results");
-  assert.match(await text(".results"),/Ranked only|仅排位可领/);
+  assert.match(await text(".results"), /Ranked only|仅排位可领/);
   console.log("Black Hole reached in", s.moves, "moves");
   await open("?mock=1");
   await click("badges");
   await waitFor(".gallery");
-  assert.match(await text(".gallery"),/Simulation only|仅限模拟/);
+  assert.match(await text(".gallery"), /Simulation only|仅限模拟/);
   await click("back");
   await waitFor("#rank");
   await click("rank");
@@ -265,9 +265,20 @@ try {
   assert.equal(await p.$$eval(".results strong", (a) => a.length), 3);
   await click("leader");
   await click("replay0");
+  await waitFor("#verdict[data-match=true]");
+  await click("badBytes");
+  assert.match(await text("#changed"), /#3/);
+  await click("changeMove");
+  assert.match(await text("#changed"), /score|error/);
+  await click("audit");
+  await shot("audit");
   await click("speed");
   await click("watch");
   assert.equal(await moves(), 1);
+  await open("?mock=1&mismatch");
+  await click("leader");
+  await click("replay0");
+  await waitFor("#verdict[data-match=false]");
   for (const [flag, selector, expected] of [
     ["mismatch", ".danger", /MISMATCH/],
     ["expired", "output", /expired/],

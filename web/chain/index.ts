@@ -234,3 +234,16 @@ export async function inspectBadge(id: number) {
   ]);
   return { record, owner };
 }
+
+export async function simulateRun(r: Run, n: number, b: Uint8Array) {
+  const seed = BigInt(r.seed);
+  if (mock) {
+    const value = replay(seed, r.modifier, n, b);
+    if (flags.has("mismatch")) value.final_score++;
+    return value;
+  }
+  const value = await (
+    await rpc()
+  ).read<Result>("simulate", seed, r.modifier, n, b);
+  return { ...value, board: Array.from(value.board) };
+}

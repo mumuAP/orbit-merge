@@ -1239,3 +1239,44 @@ aside {
 #progress:empty {
   display: none;
 }
+
+.audit {
+  max-width: 876px;
+  margin: 0 auto 24px;
+  background: #11182c;
+  border: 1px solid #344263;
+  border-radius: 18px;
+  padding: clamp(10px, 2vw, 22px);
+  font-size: clamp(12px, 2vw, 16px);
+}
+.audit div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.audit table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-variant-numeric: tabular-nums;
+}
+.audit tr {
+  border-bottom: 1px solid #354463;
+}
+.audit th,
+.audit td {
+  padding: 8px 0;
+}
+.audit th:first-child {
+  text-align: left;
+  color: #b1bfde;
+}
+#verdict {
+  color: #ffa790;
+}
+#verdict[data-match="true"] {
+  color: #63efd5;
+}
