@@ -41,6 +41,10 @@ export async function tamper(run: Run, bad: boolean) {
   } catch (e) {
     change =
       e instanceof Error && /^\d+$/.test(e.message) ? Number(e.message) : "rpc";
+    if (change === "rpc") {
+      failed = true;
+      check = undefined;
+    }
   }
 }
 export function panel() {

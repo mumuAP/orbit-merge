@@ -342,6 +342,12 @@ try {
     await waitFor("dialog[open]");
     assert.match(await text("dialog"), /Invalid replay/);
   }
+  await open(replayLink + (day - 2) + "&rpcFail");
+  await waitFor("#verdict");
+  assert.match(await text("#verdict"), /Unable to verify/);
+  await open(replayLink.replace(player, player.slice(0, -1) + "A") + day);
+  await waitFor("dialog[open]");
+  assert.match(await text("dialog"), /Invalid replay/);
   await open(replayLink + day);
   await waitFor("dialog[open]");
   assert.match(await text("dialog"), /unavailable/);
@@ -431,6 +437,25 @@ try {
       "overflow at " + width,
     );
   }
+  await p.setViewport(mobile);
+  await open(replayLink + (day - 2));
+  await waitFor("#verdict[data-match=true]");
+  await click("proof");
+  await shot("mobile-audit");
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
+  await click("back");
+  await click("who0");
+  await waitFor("#profile");
+  await shot("mobile-profile");
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  );
   assert.deepEqual(errors, []);
   console.log(
     "mobile touch, direction buttons, layout and offline checks passed",

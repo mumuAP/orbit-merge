@@ -48,7 +48,7 @@ The home screen shows a shortened public address. **Copy address** copies the fu
 
 ## Practice challenges
 
-After banking a practice run, copy a challenge link to share its seed, modifier and self-reported target. This never enters the ranked board. Finish an existing save before opening a challenge. Share from a hosted copy to get a portable URL.
+After banking a practice run, copy a challenge link to share its seed, modifier and self-reported target. This never enters the ranked board. Finish an existing save before opening a challenge. Local file and localhost builds copy links to the public Pages URL. They require a published version with these routes.
 
 ## How to play
 

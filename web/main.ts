@@ -344,7 +344,7 @@ function game() {
  <div class="mission">${orb(9)}<div><label>${s.max_tile >= 512 ? t("GOAL REACHED", "目标达成") : t("GOAL", "目标")}</label><strong>${goal()} · 512</strong></div></div>
  ${
    isReplay
-     ? `<p>${s.moves} / ${path.length}</p>${big("watch", playing ? t("Pause", "暂停") : s.moves === path.length ? t("Restart", "从头播放") : t("Play", "播放"))}${btn("speed", speed + "×", "secondary")}`
+     ? `<p>${s.moves} / ${path.length}</p>${big("watch", playing ? t("Pause", "暂停") : s.moves === path.length ? t("Restart", "从头播放") : t("Play", "播放"))}${btn("speed", speed + "×", "secondary")}${btn("proof", t("Verification details ↓", "查看验证详情 ↓"), "pill")}`
      : end
        ? `<h3>${s.game_over ? t("Collapsed · score halved", "棋盘已堵死，得分减半") : t("Move limit reached", "已达步数上限")}</h3>${big("finish", t("See result", "查看结果"))}`
        : `<div class="bank">${big("bank", t("Bank score now", "现在收分"), !s.moves)}
@@ -581,7 +581,13 @@ async function linked() {
   await openReplay(rows.find((x) => x.player === player));
 }
 function shareUrl(params: Record<string, string>) {
-  const u = new URL(location.href);
+  const u = new URL(
+    location.protocol === "file:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1"
+      ? "https://mumuap.github.io/orbit-merge/"
+      : location.href,
+  );
   u.hash = "";
   u.search = new URLSearchParams(params).toString();
   return u.href;
@@ -990,6 +996,7 @@ document.addEventListener("click", async (e) => {
         else await tamper(run!, id === "badBytes");
         render();
       });
+    if (id === "proof") el(".audit").scrollIntoView({ block: "center" });
     if (id === "speed") {
       speed = speed === 8 ? 1 : speed * 2;
       render();

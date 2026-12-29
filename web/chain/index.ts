@@ -239,6 +239,7 @@ export async function inspectBadge(id: number) {
 export async function simulateRun(r: Run, n: number, b: Uint8Array) {
   const seed = BigInt(r.seed);
   if (mock) {
+    if (flags.has("rpcFail")) throw Error("rpc");
     const value = replay(seed, r.modifier, n, b);
     if (flags.has("mismatch")) value.final_score++;
     return value;
