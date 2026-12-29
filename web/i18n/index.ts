@@ -89,8 +89,8 @@ export function error(code: string) {
       "测试币充值失败，点击排位重试。",
     ],
     wallet: [
-      "Connect a funded Freighter testnet account.",
-      "请连接已有测试币的 Freighter 测试网钱包。",
+      "Connect a funded Varial (Freighter) testnet account.",
+      "请连接已有测试币的 Varial (Freighter) 测试网钱包。",
     ],
     params: [
       "Contract rules differ. Ranked play stopped.",

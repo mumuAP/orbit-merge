@@ -206,7 +206,7 @@ function walletControls() {
   return `<div class="testwallet"><div><b>${esc(short(net.address))}</b> ${t("Testnet wallet · Never send real funds", "测试网钱包，不要转真钱")}</div>
  ${net.address ? btn("copyAddress", t("Copy address", "复制地址"), "pill") : ""}
  ${net.external ? "" : btn("resetWallet", t("Reset wallet", "重置钱包"), "pill")}
- ${btn("provider", net.external ? t("Use built-in wallet", "使用内置钱包") : "Freighter ↗", "pill")}
+ ${btn("provider", net.external ? t("Use built-in wallet", "使用内置钱包") : "Varial (Freighter) ↗", "pill")}
  </div>`;
 }
 function home() {
@@ -216,7 +216,7 @@ function home() {
  <h1>ORBIT<br><span>MERGE</span></h1>
  <p>${t("Slide the stars. Merge a <strong>512 Black Hole</strong>.<br>Bank your score before the board collapses.", "滑动合并星体，挑战 <strong>512 黑洞</strong>。<br>在棋盘堵死前收分，保住全部得分。")}</p>
  <div class="actions">${big("practice", saved ? t("Resume practice", "继续练习") : practice())}${btn("rank", ranked() + " <small>◇</small>", "secondary", !net.enabled)}</div>
- <div class="note">${net.enabled ? (net.mock ? t("Simulation only", "仅限模拟") : net.external ? "Freighter" : t("Built-in wallet", "内置钱包")) + " · " + left + t(" attempts left", " 次机会") : t("Reconnect and reload for ranked play.", "联网后刷新可玩排位，练习无需联网。")}</div>${btn("featured", "▷ " + t("Watch a verified run", "观看已验证对局"), "secondary", !net.enabled)}${net.address ? btn("myStats", t("My profile", "我的档案"), "pill", !net.enabled) : ""}${walletControls()}</div>
+ <div class="note">${net.enabled ? (net.mock ? t("Simulation only", "仅限模拟") : net.external ? "Varial (Freighter)" : t("Built-in wallet", "内置钱包")) + " · " + left + t(" attempts left", " 次机会") : t("Reconnect and reload for ranked play.", "联网后刷新可玩排位，练习无需联网。")}</div>${btn("featured", "▷ " + t("Watch a verified run", "观看已验证对局"), "secondary", !net.enabled)}${net.address ? btn("myStats", t("My profile", "我的档案"), "pill", !net.enabled) : ""}${walletControls()}</div>
  <div class="horizon">
  <article>${icon(mods[0])}<div><label>${t("TODAY", "今天")} · UTC</label><h3>${mode(mods[0])}</h3><small>${desc(mods[0])}</small></div></article>
  <article>${icon(mods[1])}<div><label>${t("TOMORROW", "明天")}</label><h3>${mode(mods[1])}</h3><small>${desc(mods[1])}</small></div></article>

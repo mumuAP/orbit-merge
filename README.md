@@ -4,18 +4,25 @@
 
 Slide stars toward a 512 Black Hole in a daily cosmic puzzle. Bank your score or risk losing half on collapse.
 
+## Who it's for
+
+Casual players can take a daily puzzle break and decide when to bank their score. Game developers can inspect how a leaderboard checks a whole run from its moves.
+
 ## 30-Second Judge Quick Reference
 
 | Check | Where to go |
 | --- | --- |
 | Live Demo | [Play Orbit Merge](https://mumuap.github.io/orbit-merge/) → **Play today’s orbit** |
-| Demo Video | [Watch the demo video](https://mumuap.github.io/orbit-merge/demo.mp4) |
+| Watch a verified run | In this branch’s [standalone build](docs/index.html), choose **Watch a verified run**. Compare the local engine, read-only contract simulation and leaderboard. Try clearing the move bytes. No funding or signature is needed. |
+| Demo Video (recorded before this round) | [Watch the demo video](https://mumuap.github.io/orbit-merge/demo.mp4) |
 | Soroban Testnet Contract | [`CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4`](https://stellar.expert/explorer/testnet/contract/CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4) |
 | Black Hole Survivor NFT · Badge #0 | [Mint transaction](https://stellar.expert/explorer/testnet/tx/fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0) · [Current owner and achievement](https://mumuap.github.io/orbit-merge/?badge=0) |
 | Local Verification | `cargo test --locked` · 26 passed, 2 optional metering tests skipped |
 | Live Chain Verification | After `npm ci`, run `node tools/verify-chain.mjs` · **32/32** replays matched on 2026-12-28 UTC |
 
-**Wallet Status** — Use the built-in one-click disposable testnet wallet. [End-to-end testing](docs/testnet-proof.md#built-in-wallet) confirmed automatic Friendbot funding, ranked play and settlement. The optional Freighter flow has not been tested end to end. Testnet only. Never send real funds.
+If today is empty, the leaderboard searches the previous 30 UTC days in batches of three. Select a player for stats or replay a top-ten run. Shared links identify a day and player, so a better run can replace a replay. The profile shows a zero current streak after a missed day. Mock mode uses local simulation and synthetic profile values.
+
+**Wallet Status** — Use the built-in one-click disposable testnet wallet. [End-to-end testing](docs/testnet-proof.md#built-in-wallet) confirmed automatic Friendbot funding, ranked play and settlement. The optional [Varial (Freighter)](https://stellar.org/blog/foundation-news/freighter-is-now-varial) flow has not been tested end to end. Testnet only. Never send real funds.
 
 ## How to run
 
@@ -29,9 +36,9 @@ Install Rust with the `wasm32v1-none` target (`rustup target add wasm32v1-none`)
 
 ### Play ranked without installing a wallet
 
-Open the game online and choose **Play today’s orbit**. The browser creates a disposable Stellar testnet keypair on first use, saves it in localStorage and requests free test XLM from Friendbot when the account is missing. The first start waits for funding. If funding fails, select ranked play again to retry with the same address. Offline practice works independently. Reconnect and reload after an offline start.
+Open the game online and choose **Play today’s orbit**. The browser creates a disposable Stellar testnet keypair on first use, saves it in localStorage and on starting ranked play requests free test XLM from Friendbot when the account is missing. The first start waits for funding. If funding fails, select ranked play again to retry with the same address. Offline practice works independently. Reconnect and reload after an offline start.
 
-The home screen shows a shortened public address. **Copy address** copies the full public address. **Reset wallet** asks for confirmation before replacing the key permanently. Finish any ranked run first. To use an existing funded testnet account instead, select **Freighter** and approve the connection when starting ranked play. Switching providers preserves the built-in wallet.
+The home screen shows a shortened public address. **Copy address** copies the full public address. **Reset wallet** asks for confirmation before replacing the key permanently. Finish any ranked run first. To use an existing funded testnet account instead, select **Varial (Freighter)** and approve the connection when starting ranked play. Switching providers preserves the built-in wallet.
 
 ![Orbit Merge home](docs/home.png)
 
@@ -64,7 +71,7 @@ Keyboard / touch -> TypeScript engine -> local save -> practice result
                           |
                       2 bits/move
                           v
-Built-in / Freighter -> simulate submit_run -> compare every field -> sign on testnet
+Built-in / Varial (Freighter) -> simulate submit_run -> compare every field -> sign on testnet
                           |
              Soroban Rust fixed-array replay
                           |
@@ -143,4 +150,4 @@ Player actions require authorization. The constructor records the initial admin,
 
 ## What is next
 
-Test the optional Freighter flow end to end. Add wallet-assisted transfers and longer leaderboard history.
+Test the optional Varial (Freighter) flow end to end. Add wallet-assisted transfers and longer leaderboard history.
