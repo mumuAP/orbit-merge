@@ -297,6 +297,37 @@ function stats(s: State) {
     .map(([k, v]) => `<div><label>${k}</label><b>${v}</b></div>`)
     .join("");
 }
+const challengeLabel = () =>
+  t(
+    "Practice challenge · score is self-reported",
+    "练习挑战 · 分数由发起人自报",
+  );
+function challenge() {
+  const q = net.flags,
+    seed = q.get("seed") ?? "",
+    mod = q.get("mod") ?? "",
+    score = q.get("challenge") ?? "";
+  if (
+    ["seed", "mod", "challenge"].some((k) => q.getAll(k).length !== 1) ||
+    !/^\d{1,20}$/.test(seed) ||
+    BigInt(seed) > 0xffffffffffffffffn ||
+    !/^[0-3]$/.test(mod) ||
+    !/^\d{1,10}$/.test(score) ||
+    Number(score) > 4294967295
+  )
+    return dialog("<p>" + t("Invalid challenge link", "挑战链接无效") + "</p>");
+  if (localStorage.getItem("om.run.practice"))
+    return dialog(
+      "<p>" +
+        t(
+          "Finish the saved practice first. Resume now or close to keep it.",
+          "请先完成已有练习。现在继续或关闭保留进度。",
+        ) +
+        "</p>" +
+        btn("practice", t("Resume practice", "继续练习")),
+    );
+  create(seed, Number(mod), Number(score));
+}
 function game() {
   const s = state!,
     r = run!,
@@ -308,7 +339,7 @@ function game() {
   return `<section class="play"><div class="bar">${btn("back", "← " + (isReplay ? leaders() : t("Home", "首页")))}<label>${isReplay ? t("Replay", "回放") : r.mode === "practice" ? t("Practice · Unranked", "练习 · 不计排名") : net.mock ? t("Ranked · Mock", "排位 · 模拟") : t("Ranked", "排位")}</label><div>${btn("debug", "⌘", "mini") + btn("guide", "?", "mini")}</div></div>
  <div class="stats">${stats(s)}</div>
  <div class="board">${cells(s)}</div>
- <aside><div class="weather">${icon(m)}<div><strong>${mode(m)}</strong><small>${period ? (zh ? "还有 " + remaining + " 步触发" : "Next event in " + remaining + " moves") : desc(m)}</small></div></div>
+ <aside>${r.target === undefined ? "" : `<p class="target">${challengeLabel()} · ${t("Target", "目标")} <b>${r.target}</b></p>`}<div class="weather">${icon(m)}<div><strong>${mode(m)}</strong><small>${period ? (zh ? "还有 " + remaining + " 步触发" : "Next event in " + remaining + " moves") : desc(m)}</small></div></div>
  <div class="mission">${orb(9)}<div><label>${s.max_tile >= 512 ? t("GOAL REACHED", "目标达成") : t("GOAL", "目标")}</label><strong>${goal()} · 512</strong></div></div>
  ${
    isReplay
@@ -343,7 +374,7 @@ function restore(r: net.Run) {
     guide(0);
   }
 }
-function create(seed: string, m: number) {
+function create(seed: string, m: number, target?: number) {
   if (
     !/^\d{1,20}$/.test(seed) ||
     BigInt(seed) > 0xffffffffffffffffn ||
@@ -352,6 +383,7 @@ function create(seed: string, m: number) {
     throw Error("12");
   const r: net.Run = {
     mode: "practice",
+    target,
     owner: "",
     seed,
     modifier: m,
@@ -637,6 +669,7 @@ function summary() {
  <div><label>${t("Today’s best", "今日最高")}</label><strong>${connected ? (rows[0]?.final_score ?? t("First?", "虚位以待")) : "—"}</strong><small>${connected ? leaders() : t("Offline", "离线")}</small></div>
  <div><label>${t("Black hole badge", "黑洞徽章")}</label><strong>${earnedId != null ? "#" + earnedId : res.bh_reached ? "✓" : "512"}</strong><small>${res.bh_reached ? (!rank || net.mock ? t("Ranked only", "仅排位可领") : earnedId != null ? t("Earned for this UTC day", "本日已获得") : !lookupDone ? t("Checking…", "查询中…") : earnedId === null ? t("Score saved · no mint", "已记分，未铸造") : t("Check My Badges", "请查看我的徽章")) : t("Reach 512", "目标 512")}</small></div></div>
  <p>${mode(r.modifier)} · ${s.moves} ${t("moves", "步")} · ${t("Best tile", "最高")} ${s.max_tile} ${id < 0 ? "" : " · #" + (id + 1)}</p>
+ ${rank ? "" : `<p>${challengeLabel()} ${r.target === undefined ? "" : t("Target", "目标") + " " + r.target}</p>${btn("challenge", t("Copy challenge link", "复制挑战链接"), "pill")}`}
  ${tx ? `<a href="${txLink()}" target="_blank" rel="noopener">${tx}</a>` : ""}
  ${rank && !left ? error("9") : ""}${big("again", t("Play again", "再来一局"), rank && !left)}
  <div class="actions">${btn("share", t("Share", "复制战绩")) + btn("debug", t("Run log", "对局记录")) + (!rank ? btn("verify", t("Verify on-chain", "链上验证"), "secondary", !net.enabled) : "")}</div>
@@ -755,6 +788,7 @@ async function init() {
   );
   render();
   if (net.flags.has("replay") || net.flags.has("player")) return task(linked);
+  if (net.flags.has("challenge")) return challenge();
   const token = net.flags.get("badge");
   if (
     net.enabled &&
@@ -911,6 +945,14 @@ document.addEventListener("click", async (e) => {
     }
     if ((id === "bank" || id === "finish") && view === "play")
       await task(finish, t("Checking every move…", "正在核对每一步…"));
+    if (id === "challenge" && view === "result" && run?.mode === "practice")
+      await copy(
+        shareUrl({
+          seed: run.seed,
+          mod: String(run.modifier),
+          challenge: String(result(state!).final_score),
+        }),
+      );
     if (id === "share")
       await copy(
         `Orbit Merge · ${mode(run!.modifier)} · ${result(state!).final_score} ${t("points", "分")} · ${t("Best tile", "最高")} ${state!.max_tile} · ${txLink() || (net.mock ? t("Simulation", "模拟") : practice())}${shareReplay ? " · " + shareReplay : ""}`,

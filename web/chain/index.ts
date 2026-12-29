@@ -13,6 +13,7 @@ export type Active = {
   start_ts: number;
 };
 export type Run = Active & {
+  target?: number;
   path: number[];
   mode: "practice" | "ranked";
   owner: string;

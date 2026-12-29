@@ -214,6 +214,33 @@ try {
   assert.match(await text("output"), /over/);
   await shot("result");
   console.log("illegal move, collapse and lock passed");
+  await p.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value) => (document.body.dataset.challenge = value),
+      },
+    }),
+  );
+  await click("challenge");
+  const link = new URL(await p.evaluate(() => document.body.dataset.challenge));
+  assert.equal(
+    link.searchParams.get("challenge"),
+    String(collapsed.expected.final_score),
+  );
+  await open(link.search);
+  await waitFor(".target");
+  assert.equal((await read()).seed, String(collapsed.seed));
+  assert.equal((await read()).modifier, collapsed.modifier);
+  const before = await read();
+  await open("?seed=1&mod=2&challenge=9");
+  await waitFor("dialog[open]");
+  assert.match(await text("dialog"), /saved practice/);
+  assert.deepEqual(await read(), before);
+  await open("?seed=1&mod=4&challenge=9");
+  await waitFor("dialog[open]");
+  assert.match(await text("dialog"), /Invalid challenge/);
+  assert.deepEqual(await read(), before);
+  await p.evaluate(() => localStorage.removeItem("om.run.practice"));
   const hole = cases.find((x) => x.expected.bh_reached);
   await open("?seed=" + hole.seed + "&mod=" + hole.modifier);
   s = initial_board(BigInt(hole.seed), hole.modifier);

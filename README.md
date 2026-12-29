@@ -46,6 +46,10 @@ The home screen shows a shortened public address. **Copy address** copies the fu
 
 [Mobile play screenshot](docs/mobile-play.png)
 
+## Practice challenges
+
+After banking a practice run, copy a challenge link to share its seed, modifier and self-reported target. This never enters the ranked board. Finish an existing save before opening a challenge. Share from a hosted copy to get a portable URL.
+
 ## How to play
 
 Choose Practice and a modifier. Optionally type an unsigned 64-bit seed. Arrow keys, WASD, on-screen arrows and swipes slide the whole grid. Equal tiles merge once per turn, awarding their new value. Each legal turn spawns another tile. The first 512 adds 500 points. You can bank after one move. A blocked board halves the entire score, even the bonus. The cap is 2,048 moves. Practice has undo until the run ends. Reopen Practice in the same browser to resume or explicitly abandon your saved run.
