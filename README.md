@@ -18,7 +18,7 @@ Casual players can take a daily puzzle break and decide when to bank their score
 | Soroban Testnet Contract | [`CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4`](https://stellar.expert/explorer/testnet/contract/CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4) |
 | Black Hole Survivor NFT · Badge #0 | [Mint transaction](https://stellar.expert/explorer/testnet/tx/fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0) · [Current owner and achievement](https://mumuap.github.io/orbit-merge/?badge=0) |
 | Local Verification | `cargo test --locked` · 26 passed, 2 optional metering tests skipped |
-| Live Chain Verification | After `npm ci`, run `node tools/verify-chain.mjs` · **32/32** replays matched on 2026-12-28 UTC |
+| Live Chain Verification | After `npm ci`, run `node tools/verify-chain.mjs` · **32/32** replays matched on 2026-12-29 UTC |
 
 If today is empty, the leaderboard searches the previous 30 UTC days in batches of three. Select a player for stats or replay a top-ten run. Shared links identify a day and player, so a better run can replace a replay. The profile shows a zero current streak after a missed day. Mock mode uses local simulation and synthetic profile values.
 
@@ -138,7 +138,7 @@ One random Clear Skies run hit 512, missing the exact zero target. A rare lucky 
 
 ## Testing
 
-The Rust suite includes 26 regular tests, 15 covering badge integration. The tests share one local build of the current badge source per test process. The game host loads the actual Wasm from `target/badge-tests/`. `npm run selftest` runs the same Rust suite, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
+The Rust suite includes 26 regular tests, 15 covering badge integration. The tests share one local build of the current badge source per test process. The game host loads the actual Wasm from `target/badge-tests/`. `npm run selftest` runs the same Rust suite, three profile logic tests, strict TS and constant checks, 48 full vectors, five day seeds, quick tuning, the standalone build and offline browser tests. A locally installed Edge or Chrome is required. Set CHROME_PATH for another executable. `npm run uitest` reruns browser tests against the build. `npm run tune` regenerates the full study. The two additional Wasm tests require the release build, see the budget report.
 
 Passed 32/32 on testnet. `node tools/verify-chain.mjs` compares 32 full results through testnet RPC simulation. It also checks the badge binding, first award, metadata and owner on testnet.
 
@@ -153,6 +153,10 @@ Player actions require authorization. The constructor records the initial admin,
 ## License
 
 [MIT](LICENSE), 2026 mumuAP. Orbitron and Space Grotesk are distributed under the SIL Open Font License, embedded with their notices in the HTML.
+
+## Known limitations
+
+The [round 3 regression](docs/testnet-proof.md#round-3-browser-regression) used the local build. The demo video predates these changes. Replay verification needs a reachable testnet RPC and a retained top-ten log. Testnet data can expire. Practice challenges carry unverified targets. Sound effects are optional and start muted. The [CI example](ci/github-actions-ci.yml) is inactive.
 
 ## What is next
 

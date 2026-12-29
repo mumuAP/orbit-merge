@@ -82,6 +82,12 @@ data(game, "Token", p.day, p.player);
 data(badge, "Record", p.tokenId);
 data(badge, "Earned", p.player, p.day);
 data(badge, "Owner", p.tokenId);
+// Disposable wallet regression documented in testnet-proof.md.
+const regressionPlayer =
+  "GBLWIRCJLUQV2YEEGVI764FFGL6JZCZ46U27QI5NMZ3RWC3G6N6OD4OJ";
+data(game, "Board", 20816);
+data(game, "Log", 20816, regressionPlayer);
+data(game, "Stats", regressionPlayer);
 const results = await entries(items);
 const { sequence } = await server.getLatestLedger();
 const now = Date.now();

@@ -168,3 +168,13 @@ All three confirmed seeds differed from their preflight predictions and matched 
   }
 ]
 ```
+
+## Round 3 browser regression
+
+On 2026-12-29 UTC, a local Edge build read the public day 20802 badge replay. Local replay, read-only testnet simulation and the leaderboard agreed on 4,840 points, tile 512, 257 moves and no collapse. Removing the move bytes returned contract error 3. Rotating the last move produced 3,836 points in simulation. Neither tamper probe sent a transaction.
+
+One automated short ranked smoke test used a fresh built-in testnet wallet. Friendbot funded it. The [start_run](https://stellar.expert/explorer/testnet/tx/a66b5c8d65f805d665a57bfac614b0b81d96357d2e54304960dee6e33074af4b) and [submit_run](https://stellar.expert/explorer/testnet/tx/d7545e9b3d505266f5f30b898ac09dbe0e23dbc0046d78056331fd520e4e96e1) transactions succeeded. The copied query was reopened on the local build. All three sources agreed on 20 points, tile 8, six moves and no collapse. The row may be displaced.
+
+```sh
+node tools/inspect-run.mjs 20816 GBLWIRCJLUQV2YEEGVI764FFGL6JZCZ46U27QI5NMZ3RWC3G6N6OD4OJ
+```

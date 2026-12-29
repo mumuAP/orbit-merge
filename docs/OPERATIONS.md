@@ -1,32 +1,35 @@
 # Testnet evidence lifetime
 
-Run `node tools/check-ttl.mjs` after `npm ci`. This reads public ledger entries only. The scan covers both contracts and their Wasm, the badge proof day’s current board, its retained move logs and profiles, and badge #0 proof and owner keys. It cannot recover evicted rows or predict testnet resets. Addresses are shortened in the table.
+Run `node tools/check-ttl.mjs` after `npm ci`. This reads public ledger entries only. The scan covers both contracts and their Wasm, the badge proof day’s current board, its retained move logs and profiles, badge #0 proof and owner keys, and the December 29 regression board, log and profile. It cannot recover evicted rows or predict testnet resets. Addresses are shortened in the table.
 
 Use the live-through ledger as the reference. Five seconds per ledger is an estimate. Recheck before judging and well before the earliest estimate (January 14, 2027 UTC). Missing entries require investigation, possibly restoration. No renewal was performed. The commands below are separate **signed testnet writes** for an authorized operator with a locally configured identity. Rerun the check first, review the network limit, simulation and fee, and recheck after any extension.
 
-Snapshot 2026-12-29T13:04:16.050Z ledger 6505159 · estimated at 5 seconds per ledger
+Snapshot 2026-12-29T13:12:31.642Z ledger 6505258 · estimated at 5 seconds per ledger
 
 | Entry | Live through | Remaining | Estimated expiry UTC |
 |---|---:|---:|---|
-| Game instance | 7006543 | 501384 | 2027-01-27T13:26:16.050Z |
-| Game Wasm | 7006543 | 501384 | 2027-01-27T13:26:16.050Z |
-| Badge instance | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Badge Wasm | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Board 20802 | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Log 20802 GDZUMS7Q | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Stats GDZUMS7Q | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Log 20802 GDKXGEF5 | 6778495 | 273336 | 2027-01-14T08:42:16.050Z |
-| Stats GDKXGEF5 | 6778495 | 273336 | 2027-01-14T08:42:16.050Z |
-| Log 20802 GBQUUVWB | 6778446 | 273287 | 2027-01-14T08:38:11.050Z |
-| Stats GBQUUVWB | 6778446 | 273287 | 2027-01-14T08:38:11.050Z |
-| Log 20802 GAI4L6QC | 6778981 | 273822 | 2027-01-14T09:22:46.050Z |
-| Stats GAI4L6QC | 6778981 | 273822 | 2027-01-14T09:22:46.050Z |
-| Log 20802 GDAUQ46X | 6778651 | 273492 | 2027-01-14T08:55:16.050Z |
-| Stats GDAUQ46X | 6778651 | 273492 | 2027-01-14T08:55:16.050Z |
-| Token 20802 GDZUMS7Q | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Record 0 | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Earned GDZUMS7Q 20802 | 6779162 | 274003 | 2027-01-14T09:37:51.050Z |
-| Owner 0 | 6779169 | 274010 | 2027-01-14T09:38:26.050Z |
+| Game instance | 7023644 | 518386 | 2027-01-28T13:11:21.642Z |
+| Game Wasm | 7023644 | 518386 | 2027-01-28T13:11:21.642Z |
+| Badge instance | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Badge Wasm | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Board 20802 | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Log 20802 GDZUMS7Q | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Stats GDZUMS7Q | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Log 20802 GDKXGEF5 | 6778495 | 273237 | 2027-01-14T08:42:16.642Z |
+| Stats GDKXGEF5 | 6778495 | 273237 | 2027-01-14T08:42:16.642Z |
+| Log 20802 GBQUUVWB | 6778446 | 273188 | 2027-01-14T08:38:11.642Z |
+| Stats GBQUUVWB | 6778446 | 273188 | 2027-01-14T08:38:11.642Z |
+| Log 20802 GAI4L6QC | 6778981 | 273723 | 2027-01-14T09:22:46.642Z |
+| Stats GAI4L6QC | 6778981 | 273723 | 2027-01-14T09:22:46.642Z |
+| Log 20802 GDAUQ46X | 6778651 | 273393 | 2027-01-14T08:55:16.642Z |
+| Stats GDAUQ46X | 6778651 | 273393 | 2027-01-14T08:55:16.642Z |
+| Token 20802 GDZUMS7Q | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Record 0 | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Earned GDZUMS7Q 20802 | 6779162 | 273904 | 2027-01-14T09:37:51.642Z |
+| Owner 0 | 6779169 | 273911 | 2027-01-14T09:38:26.642Z |
+| Board 20816 | 7023644 | 518386 | 2027-01-28T13:11:21.642Z |
+| Log 20816 GBLWIRCJ | 7023644 | 518386 | 2027-01-28T13:11:21.642Z |
+| Stats GBLWIRCJ | 7023644 | 518386 | 2027-01-28T13:11:21.642Z |
 
 Manual renewal examples for the rows above, in order. Review individually before signing.
 
@@ -50,4 +53,7 @@ stellar contract extend --network testnet --source-account omdeployer --ledgers-
 stellar contract extend --network testnet --source-account omdeployer --ledgers-to-extend 518400 --contract-id CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF --durability persistent --key-xdr AAAAEAAAAAEAAAACAAAADwAAAAZSZWNvcmQAAAAAAAMAAAAA
 stellar contract extend --network testnet --source-account omdeployer --ledgers-to-extend 518400 --contract-id CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF --durability persistent --key-xdr AAAAEAAAAAEAAAADAAAADwAAAAZFYXJuZWQAAAAAABIAAAAAAAAAAPNGS/CGdLm1mcv8P3j6NP86urIVC2TnnIYMBN6Bxr6IAAAAAwAAUUI=
 stellar contract extend --network testnet --source-account omdeployer --ledgers-to-extend 518400 --contract-id CD5FWVEVE6BYQAVDDZCYCEFTSHHU2UYOA57OIHEQS6APQUIGNJVR6VVF --durability persistent --key-xdr AAAAEAAAAAEAAAACAAAADwAAAAVPd25lcgAAAAAAAAMAAAAA
+stellar contract extend --network testnet --source-account omdeployer --ledgers-to-extend 518400 --contract-id CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4 --durability persistent --key-xdr AAAAEAAAAAEAAAACAAAADwAAAAVCb2FyZAAAAAAAAAMAAFFQ
+stellar contract extend --network testnet --source-account omdeployer --ledgers-to-extend 518400 --contract-id CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4 --durability persistent --key-xdr AAAAEAAAAAEAAAADAAAADwAAAANMb2cAAAAAAwAAUVAAAAASAAAAAAAAAABXZERJXSFdYIQ1Uf9wpTL8nIs89TX4I61mdxsLZvN84Q==
+stellar contract extend --network testnet --source-account omdeployer --ledgers-to-extend 518400 --contract-id CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4 --durability persistent --key-xdr AAAAEAAAAAEAAAACAAAADwAAAAVTdGF0cwAAAAAAABIAAAAAAAAAAFdkREldIV1ghDVR/3ClMvycizz1NfgjrWZ3Gwtm83zh
 ```
