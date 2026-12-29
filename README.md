@@ -68,6 +68,8 @@ The game checks the highest tile during replay. At 512 or higher, it records the
 
 The badge uses OpenZeppelin [stellar-tokens 0.8.0](https://docs.rs/stellar-tokens/0.8.0/stellar_tokens/non_fungible/index.html) with Enumerable and SDK 28. The SDK 30 game uses its original one-time hook. The NFT stores the original player, day, final score, moves, modifier and the verified 512 threshold. The exact peak tile is in the game receipt because the existing hook does not pass it. Transfers use the contract's authorized `transfer(from, to, token_id)` method. The gallery is read-only.
 
+See the [integration notes](docs/INTEGRATION.md) and [testnet lifetime checks](docs/OPERATIONS.md).
+
 ## Architecture
 
 ```text
