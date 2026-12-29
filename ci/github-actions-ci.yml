@@ -1,0 +1,24 @@
+# Example only. No deployment or testnet calls.
+# actions/checkout and actions/setup-node use the MIT license.
+name: Orbit Merge checks
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4.4.0
+        with:
+          node-version: '24.16.0'
+      - run: rustup target add wasm32v1-none
+      - run: cargo install --locked stellar-cli --version 30.0.1
+      - run: npm ci
+      # Includes cargo test --locked, Node tests, parity, build and offline UI.
+      - run: npm run selftest
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
