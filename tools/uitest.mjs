@@ -279,6 +279,33 @@ try {
   await click("leader");
   await click("replay0");
   await waitFor("#verdict[data-match=false]");
+  const day = Math.floor(Date.now() / 86400000),
+    player = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
+  await p.evaluate((d) => {
+    const a = JSON.parse(sessionStorage.getItem("om.mock"));
+    for (const k of ["boards", "logs"]) {
+      a[k][d - 2] = a[k][d];
+      delete a[k][d];
+    }
+    sessionStorage.setItem("om.mock", JSON.stringify(a));
+  }, day);
+  await open("?mock=1");
+  await click("leader");
+  assert.match(await text("h2"), /Latest verified board/);
+  await click("back");
+  await click("featured");
+  await waitFor("#verdict[data-match=true]");
+  const replayLink = "?mock=1&player=" + player + "&replay=";
+  await open(replayLink + (day - 2));
+  await waitFor("#verdict[data-match=true]");
+  for (const bad of ["4294967296", "-1", "%3Cimg%3E", "0&player=x"]) {
+    await open(replayLink + bad);
+    await waitFor("dialog[open]");
+    assert.match(await text("dialog"), /Invalid replay/);
+  }
+  await open(replayLink + day);
+  await waitFor("dialog[open]");
+  assert.match(await text("dialog"), /unavailable/);
   for (const [flag, selector, expected] of [
     ["mismatch", ".danger", /MISMATCH/],
     ["expired", "output", /expired/],

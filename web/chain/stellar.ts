@@ -162,3 +162,7 @@ export async function write(
   }
   throw Error("timeout");
 }
+
+export function validPlayer(player: string) {
+  return StrKey.isValidEd25519PublicKey(player);
+}

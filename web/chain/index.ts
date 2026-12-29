@@ -46,7 +46,7 @@ export async function fundWallet() {
   if (enabled && !mock && !external) await (await rpc()).ensureFunded();
 }
 export let address = mock
-  ? "SIMULATED"
+  ? "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF"
   : external
     ? localStorage.getItem("om.public") || ""
     : "";

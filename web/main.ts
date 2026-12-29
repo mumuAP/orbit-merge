@@ -215,7 +215,7 @@ function home() {
  <h1>ORBIT<br><span>MERGE</span></h1>
  <p>${t("Slide the stars. Merge a <strong>512 Black Hole</strong>.<br>Bank your score before the board collapses.", "滑动合并星体，挑战 <strong>512 黑洞</strong>。<br>在棋盘堵死前收分，保住全部得分。")}</p>
  <div class="actions">${big("practice", saved ? t("Resume practice", "继续练习") : practice())}${btn("rank", ranked() + " <small>◇</small>", "secondary", !net.enabled)}</div>
- <div class="note">${net.enabled ? (net.mock ? t("Simulation only", "仅限模拟") : net.external ? "Freighter" : t("Built-in wallet", "内置钱包")) + " · " + left + t(" attempts left", " 次机会") : t("Reconnect and reload for ranked play.", "联网后刷新可玩排位，练习无需联网。")}</div>${walletControls()}</div>
+ <div class="note">${net.enabled ? (net.mock ? t("Simulation only", "仅限模拟") : net.external ? "Freighter" : t("Built-in wallet", "内置钱包")) + " · " + left + t(" attempts left", " 次机会") : t("Reconnect and reload for ranked play.", "联网后刷新可玩排位，练习无需联网。")}</div>${btn("featured", "▷ " + t("Watch a verified run", "观看已验证对局"), "secondary", !net.enabled)}${walletControls()}</div>
  <div class="horizon">
  <article>${icon(mods[0])}<div><label>${t("TODAY", "今天")} · UTC</label><h3>${mode(mods[0])}</h3><small>${desc(mods[0])}</small></div></article>
  <article>${icon(mods[1])}<div><label>${t("TOMORROW", "明天")}</label><h3>${mode(mods[1])}</h3><small>${desc(mods[1])}</small></div></article>
@@ -478,12 +478,86 @@ function move(d: number) {
     fail(e);
   }
 }
-async function refresh(target = today) {
+let latest = false,
+  shareReplay = "";
+const dateOf = (n: number) => new Date(n * 86400000).toISOString().slice(0, 10);
+const latestLabel = () =>
+  t("Latest verified board", "最近有成绩的已验证榜单") + " · " + dateOf(day);
+async function recent() {
+  await refresh(today);
+  if (!net.enabled || rows.length) return;
+  for (let i = 1; i <= Math.min(30, today); i += 3) {
+    const days = [i, i + 1, i + 2]
+      .filter((n) => n <= Math.min(30, today))
+      .map((n) => today - n);
+    const batch = await Promise.all(days.map((n) => net.board(n)));
+    const hit = batch.findIndex((list) => list.length);
+    if (hit >= 0) {
+      await refresh(days[hit], batch[hit]);
+      latest = true;
+      return;
+    }
+  }
+}
+const missing = () =>
+  dialog(
+    "<p>" +
+      t(
+        "Replay unavailable. It may have left the top ten or expired.",
+        "回放不可用，可能已掉出前十或过期。",
+      ) +
+      "</p>",
+  );
+async function openReplay(entry?: net.Entry) {
+  if (!entry) return missing();
+  const rec = await net.recording(day, entry.player);
+  if (!rec) return missing();
+  path = unpack(rec.move_count, rec.packed);
+  run = {
+    seed: String(rec.seed),
+    modifier: rec.modifier,
+    mode: "ranked",
+    owner: entry.player,
+    path,
+    day,
+    start_ts: 0,
+  };
+  tx = "";
+  net.clearPreview();
+  state = initial_board(BigInt(rec.seed), rec.modifier);
+  await audit(run, entry);
+  go("replay");
+}
+async function linked() {
+  const q = net.flags,
+    d = q.get("replay") ?? "",
+    player = q.get("player") ?? "";
+  if (
+    q.getAll("player").length !== 1 ||
+    q.getAll("replay").length !== 1 ||
+    !/^(0|[1-9]\d{0,9})$/.test(d) ||
+    Number(d) > 4294967295 ||
+    !/^G[A-Z2-7]{55}$/.test(player) ||
+    !(await import("./chain/stellar.ts")).validPlayer(player)
+  )
+    return dialog("<p>" + t("Invalid replay link", "回放链接无效") + "</p>");
+  if (!net.enabled) return toast(error("offline"));
+  await refresh(Number(d));
+  await openReplay(rows.find((x) => x.player === player));
+}
+function shareUrl(params: Record<string, string>) {
+  const u = new URL(location.href);
+  u.hash = "";
+  u.search = new URLSearchParams(params).toString();
+  return u.href;
+}
+async function refresh(target = today, provided?: net.Entry[]) {
+  latest = false;
   day = target;
   rows = [];
   connected = false;
   if (net.enabled) {
-    const list = await net.board(target);
+    const list = provided ?? (await net.board(target));
     await Promise.all(
       list
         .filter((x) => x.bh)
@@ -498,7 +572,9 @@ async function refresh(target = today) {
       rows = list;
       connected = true;
     }
-    left = c.MAX_ATTEMPTS_PER_DAY - (await net.attempts(today));
+    left =
+      c.MAX_ATTEMPTS_PER_DAY -
+      (await net.attempts(today).catch(() => c.MAX_ATTEMPTS_PER_DAY - left));
   }
 }
 async function finish() {
@@ -510,6 +586,9 @@ async function finish() {
   discard(r);
   earnedId = undefined;
   lookupDone = false;
+  shareReplay = "";
+  rows = [];
+  connected = false;
   go("result");
   if (tx && result(state!).bh_reached) {
     earnedId = await net.earned(r.owner, r.day);
@@ -519,6 +598,24 @@ async function finish() {
   }
   if (net.enabled) {
     await refresh();
+    if (
+      tx &&
+      r.day === today &&
+      rows.some(
+        (x) =>
+          x.player === r.owner && x.final_score === result(state!).final_score,
+      )
+    ) {
+      const rec = await net.recording(r.day, r.owner).catch(() => undefined);
+      if (
+        rec &&
+        String(rec.seed) === r.seed &&
+        rec.modifier === r.modifier &&
+        rec.move_count === r.path.length &&
+        String(unpack(rec.move_count, rec.packed)) === String(r.path)
+      )
+        shareReplay = shareUrl({ replay: String(r.day), player: r.owner });
+    }
     render();
   }
 }
@@ -545,7 +642,7 @@ function summary() {
  ${!net.enabled ? `<small>${error("offline")}</small>` : ""}</section>`;
 }
 function leader() {
-  return `<section class="panel"><label>UTC · TOP 10</label><h2>${leaders()}</h2><input type="date" id="day" value="${new Date(day * 86400000).toISOString().slice(0, 10)}">
+  return `<section class="panel"><label>UTC · TOP 10</label><h2>${latest ? latestLabel() : leaders()}</h2><input type="date" id="day" value="${new Date(day * 86400000).toISOString().slice(0, 10)}">
  ${rows.length ? rows.map((x, i) => `<article><b>#${i + 1}</b> ${short(x.player)} ${medal(x.player)}<strong>${x.final_score}</strong>${btn("replay" + i, t("Replay", "回放"))}</article>`).join("") : `<p>${net.enabled ? (connected ? t("No scores yet.", "暂无成绩。") : error("rpc")) : error("offline")}</p>`}
  ${btn("back", "← " + t("Home", "首页"), "secondary")}</section>`;
 }
@@ -621,13 +718,14 @@ async function init() {
   } catch (e) {
     fail(e);
   }
-  void net.fundWallet().catch(fail);
+
   today = net.today();
   day = today;
   mods = await Promise.all(
     [today, today + 1].map(async (x) => Number((await daySeed(x)) % 4n)),
   );
   render();
+  if (net.flags.has("replay") || net.flags.has("player")) return task(linked);
   const token = net.flags.get("badge");
   if (
     net.enabled &&
@@ -727,7 +825,8 @@ document.addEventListener("click", async (e) => {
       const target = id === "back" ? day : today;
       go("leader");
       await task(async () => {
-        await refresh(target);
+        if (id === "back") await refresh(target);
+        else await recent();
         render();
       });
     }
@@ -779,7 +878,7 @@ document.addEventListener("click", async (e) => {
       await task(finish, t("Checking every move…", "正在核对每一步…"));
     if (id === "share")
       await copy(
-        `Orbit Merge · ${mode(run!.modifier)} · ${result(state!).final_score} ${t("points", "分")} · ${t("Best tile", "最高")} ${state!.max_tile} · ${txLink() || (net.mock ? t("Simulation", "模拟") : practice())}`,
+        `Orbit Merge · ${mode(run!.modifier)} · ${result(state!).final_score} ${t("points", "分")} · ${t("Best tile", "最高")} ${state!.max_tile} · ${txLink() || (net.mock ? t("Simulation", "模拟") : practice())}${shareReplay ? " · " + shareReplay : ""}`,
       );
     if (id === "verify")
       await task(async () => {
@@ -790,24 +889,14 @@ document.addEventListener("click", async (e) => {
             : t("Simulation matched", "链上模拟结果一致"),
         );
       });
-    if (id.startsWith("replay"))
+    if (id === "featured")
       await task(async () => {
-        const entry = rows[Number(id.slice(6))],
-          rec = await net.recording(day, entry.player);
-        path = unpack(rec.move_count, rec.packed);
-        run = {
-          seed: String(rec.seed),
-          modifier: rec.modifier,
-          mode: "ranked",
-          owner: entry.player,
-          path,
-          day,
-          start_ts: 0,
-        };
-        state = initial_board(BigInt(rec.seed), rec.modifier);
-        await audit(run, entry);
-        go("replay");
+        await recent();
+        render();
+        await openReplay(rows[0]);
       });
+    if (id.startsWith("replay"))
+      await task(() => openReplay(rows[Number(id.slice(6))]));
     if (view === "replay" && ["audit", "badBytes", "changeMove"].includes(id))
       await task(async () => {
         if (id === "audit")
