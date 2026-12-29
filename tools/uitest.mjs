@@ -264,6 +264,13 @@ try {
   await waitFor(".results");
   assert.equal(await p.$$eval(".results strong", (a) => a.length), 3);
   await click("leader");
+  await click("who0");
+  await waitFor("#profile");
+  assert.match(await text("#profile"), /synthetic data/);
+  assert.match(await text("#profile"), /Current streak0/);
+  assert.equal(await p.$$eval("#profile span", (a) => a.length), 4);
+  await shot("profile");
+  await click("close");
   await click("replay0");
   await waitFor("#verdict[data-match=true]");
   await click("badBytes");

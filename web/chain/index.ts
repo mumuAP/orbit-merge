@@ -247,3 +247,35 @@ export async function simulateRun(r: Run, n: number, b: Uint8Array) {
   ).read<Result>("simulate", seed, r.modifier, n, b);
   return { ...value, board: Array.from(value.board) };
 }
+
+type Stats = {
+  runs: number;
+  best_score: number;
+  best_tile: number;
+  days_played: number;
+  streak: number;
+  last_day: number;
+  black_holes: number;
+  longest: number;
+};
+export async function profile(player: string): Promise<[Stats, number]> {
+  if (mock)
+    return [
+      {
+        runs: 7,
+        best_score: 4840,
+        best_tile: 512,
+        days_played: 4,
+        streak: 3,
+        last_day: today() - 2,
+        black_holes: 1,
+        longest: 3,
+      },
+      15,
+    ];
+  const api = await rpc();
+  return Promise.all([
+    api.read<Stats>("get_stats", player),
+    api.read<number>("milestones", player),
+  ]);
+}

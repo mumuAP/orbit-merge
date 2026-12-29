@@ -1280,3 +1280,24 @@ aside {
 #verdict[data-match="true"] {
   color: #63efd5;
 }
+
+#profile div {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid #344263;
+}
+#profile span {
+  display: inline-block;
+  color: #7bead9;
+  margin: 4px;
+}
+.panel article .who {
+  background: none;
+  color: #92dafa;
+  padding: 4px;
+  text-decoration: underline;
+}
+.panel article {
+  flex-wrap: wrap;
+}

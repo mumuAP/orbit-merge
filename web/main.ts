@@ -1,6 +1,7 @@
 import "@fontsource/orbitron/latin-900.css";
 import "@fontsource-variable/space-grotesk/index.css";
 import "./ui/style.css";
+import { streak, milestones } from "./profile.ts";
 import { panel, audit, tamper } from "./ui/audit.ts";
 import { sky } from "./ui/sky.ts";
 import { tr as t, zh, toggle, mode, tile, error } from "./i18n/index.ts";
@@ -215,7 +216,7 @@ function home() {
  <h1>ORBIT<br><span>MERGE</span></h1>
  <p>${t("Slide the stars. Merge a <strong>512 Black Hole</strong>.<br>Bank your score before the board collapses.", "滑动合并星体，挑战 <strong>512 黑洞</strong>。<br>在棋盘堵死前收分，保住全部得分。")}</p>
  <div class="actions">${big("practice", saved ? t("Resume practice", "继续练习") : practice())}${btn("rank", ranked() + " <small>◇</small>", "secondary", !net.enabled)}</div>
- <div class="note">${net.enabled ? (net.mock ? t("Simulation only", "仅限模拟") : net.external ? "Freighter" : t("Built-in wallet", "内置钱包")) + " · " + left + t(" attempts left", " 次机会") : t("Reconnect and reload for ranked play.", "联网后刷新可玩排位，练习无需联网。")}</div>${btn("featured", "▷ " + t("Watch a verified run", "观看已验证对局"), "secondary", !net.enabled)}${walletControls()}</div>
+ <div class="note">${net.enabled ? (net.mock ? t("Simulation only", "仅限模拟") : net.external ? "Freighter" : t("Built-in wallet", "内置钱包")) + " · " + left + t(" attempts left", " 次机会") : t("Reconnect and reload for ranked play.", "联网后刷新可玩排位，练习无需联网。")}</div>${btn("featured", "▷ " + t("Watch a verified run", "观看已验证对局"), "secondary", !net.enabled)}${net.address ? btn("myStats", t("My profile", "我的档案"), "pill", !net.enabled) : ""}${walletControls()}</div>
  <div class="horizon">
  <article>${icon(mods[0])}<div><label>${t("TODAY", "今天")} · UTC</label><h3>${mode(mods[0])}</h3><small>${desc(mods[0])}</small></div></article>
  <article>${icon(mods[1])}<div><label>${t("TOMORROW", "明天")}</label><h3>${mode(mods[1])}</h3><small>${desc(mods[1])}</small></div></article>
@@ -641,9 +642,37 @@ function summary() {
  <div class="actions">${btn("share", t("Share", "复制战绩")) + btn("debug", t("Run log", "对局记录")) + (!rank ? btn("verify", t("Verify on-chain", "链上验证"), "secondary", !net.enabled) : "")}</div>
  ${!net.enabled ? `<small>${error("offline")}</small>` : ""}</section>`;
 }
+async function showProfile(player: string) {
+  const [s, bits] = await net.profile(player);
+  const fields = [
+    [t("Runs", "局数"), s.runs],
+    [t("Best score", "最高分"), s.best_score],
+    [t("Best tile", "最高方块"), s.best_tile],
+    [t("Days played", "游玩天数"), s.days_played],
+    [
+      t("Current streak", "当前连续天数"),
+      streak(s.last_day, s.streak, net.today()),
+    ],
+    [t("Longest streak", "最长连续天数"), s.longest],
+    [t("Black holes", "黑洞次数"), s.black_holes],
+  ];
+  const labels = [
+    t("First run", "首局"),
+    t("Tile 256", "达到 256"),
+    t("Black hole", "达成黑洞"),
+    t("3-day streak", "连续 3 天"),
+  ];
+  dialog(
+    `<section id="profile"><label>${net.mock ? t("Local simulation · synthetic data", "本地模拟 · 合成数据") : "Stellar Testnet"}</label><h2>${esc(short(player))}</h2>${fields.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("")}<h3>${t("Milestones", "里程碑")}</h3>${milestones(
+      bits,
+    )
+      .map((ok, i) => `<span>${ok ? "✓" : "○"} ${labels[i]}</span>`)
+      .join(" ")}</section>`,
+  );
+}
 function leader() {
   return `<section class="panel"><label>UTC · TOP 10</label><h2>${latest ? latestLabel() : leaders()}</h2><input type="date" id="day" value="${new Date(day * 86400000).toISOString().slice(0, 10)}">
- ${rows.length ? rows.map((x, i) => `<article><b>#${i + 1}</b> ${short(x.player)} ${medal(x.player)}<strong>${x.final_score}</strong>${btn("replay" + i, t("Replay", "回放"))}</article>`).join("") : `<p>${net.enabled ? (connected ? t("No scores yet.", "暂无成绩。") : error("rpc")) : error("offline")}</p>`}
+ ${rows.length ? rows.map((x, i) => `<article><b>#${i + 1}</b> ${btn("who" + i, esc(short(x.player)), "who")} ${medal(x.player)}<strong>${x.final_score}</strong>${btn("replay" + i, t("Replay", "回放"))}</article>`).join("") : `<p>${net.enabled ? (connected ? t("No scores yet.", "暂无成绩。") : error("rpc")) : error("offline")}</p>`}
  ${btn("back", "← " + t("Home", "首页"), "secondary")}</section>`;
 }
 function tick() {
@@ -771,6 +800,12 @@ document.addEventListener("click", async (e) => {
     }
     if (id === "help" || id === "about") info(id === "about");
     if (id === "debug") debug();
+    if (id === "myStats" || id.startsWith("who"))
+      await task(() =>
+        showProfile(
+          id === "myStats" ? net.address : rows[Number(id.slice(3))].player,
+        ),
+      );
     if (id === "copy") await copy(log());
     if (id === "copyAddress") {
       try {
