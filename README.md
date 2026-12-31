@@ -4,6 +4,8 @@
 
 Slide stars toward a 512 Black Hole in a daily cosmic puzzle. Bank your score or risk losing half on collapse.
 
+Orbit Merge is for casual puzzle players who want a quick daily brain break in the browser and a simple way to challenge friends, and for anyone curious about trying Stellar without installing a wallet.
+
 ## Who it's for
 
 Casual players can take a daily puzzle break and decide when to bank their score. Game developers can inspect how a leaderboard checks a whole run from its moves.
@@ -14,7 +16,7 @@ Casual players can take a daily puzzle break and decide when to bank their score
 | --- | --- |
 | Live Demo | [Play Orbit Merge](https://mumuap.github.io/orbit-merge/) → **Play today’s orbit** |
 | Watch a verified run | In this branch’s [standalone build](docs/index.html), choose **Watch a verified run**. Compare the local engine, read-only contract simulation and leaderboard. Try clearing the move bytes. No funding or signature is needed. |
-| Demo Video (recorded before this round) | [Watch the demo video](https://mumuap.github.io/orbit-merge/demo.mp4) |
+| Demo Video | [Watch the updated demo video](https://mumuap.github.io/orbit-merge/demo-v2.mp4) · [Earlier demo video](https://mumuap.github.io/orbit-merge/demo.mp4) |
 | Soroban Testnet Contract | [`CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4`](https://stellar.expert/explorer/testnet/contract/CDWRADZ5GGCILLI7J2UVYNFYIYLMVY4ZZ5C3R5EUOCVLMBJ3IPPRTGD4) |
 | Black Hole Survivor NFT · Badge #0 | [Mint transaction](https://stellar.expert/explorer/testnet/tx/fbb9347442463c626e76c27c46e624aac5216918a8a649ec72d18225eec31eb0) · [Current owner and achievement](https://mumuap.github.io/orbit-merge/?badge=0) |
 | Local Verification | `cargo test --locked` · 26 passed, 2 optional metering tests skipped |
