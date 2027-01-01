@@ -158,7 +158,7 @@ Player actions require authorization. The constructor records the initial admin,
 
 ## Known limitations
 
-The [round 3 regression](docs/testnet-proof.md#round-3-browser-regression) used the local build. The demo video predates these changes. Replay verification needs a reachable testnet RPC and a retained top-ten log. Testnet data can expire. Practice challenges carry unverified targets. Sound effects are optional and start muted. The [CI example](ci/github-actions-ci.yml) is inactive.
+The [round 3 regression](docs/testnet-proof.md#round-3-browser-regression) used the local build. The updated demo video (demo-v2.mp4) shows the round 3 features. Replay verification needs a reachable testnet RPC and a retained top-ten log. Testnet data can expire. Practice challenges carry unverified targets. Sound effects are optional and start muted. The [CI example](ci/github-actions-ci.yml) is inactive.
 
 ## What is next
 
